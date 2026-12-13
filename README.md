@@ -30,9 +30,9 @@ Live, searchable, clickable family genealogy archive spanning 16 generations for
 
 In your GoDaddy DNS Management panel for `sirmoe.com`, add a single **CNAME** record:
 
-| Type  | Name   | Value                        | TTL     |
-|-------|--------|------------------------------|---------|
-| CNAME | `tree` | `<your-github-username>.github.io` | Default |
+| Type  | Name   | Value                | TTL     |
+|-------|--------|----------------------|---------|
+| CNAME | `tree` | `iamsirmoe.github.io` | Default |
 
 Then in GitHub → **Settings → Pages**:
 - Set **Source** to **GitHub Actions**
