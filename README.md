@@ -8,6 +8,9 @@ Live, searchable, clickable family genealogy archive spanning 16 generations for
 - **Clickable Person Dossiers & Deep Links:** Share any relative directly via `https://tree.sirmoe.com/#person/FAM-001`.
 - **Stories & Quadrant Chronicles:** Full narrative essays from all 4 Quadrant Google Docs with clickable `FAM-xxx` cross-links stitched directly into every person's dossier.
 - **Archival Document Lightbox:** Zoomable scans (census records, Ellis Island manifests, Yad Vashem testimonies, marriage certificates), PDFs, and exported transcripts with zero Google login walls.
+- **Interactive Migration Map:** Explore 59 geocoded ancestral shtetls, cities, and modern family hubs with 184 multi-generational migration arcs and clickable resident lists.
+- **Living-Person Privacy Shield:** One-click header toggle (or shareable `?privacy=1` link) that masks birth dates, locations, stories, and records for living relatives while keeping all 278 historical ancestors fully open.
+- **Submit a Story / Correction Form:** Accessible from the top bar and inside every person's dossier — sends pre-formatted family stories or fixes via Email, WhatsApp/Text clipboard copy, GitHub Issue, or an optional `submission_endpoint` in `data/config.json`.
 - **Yahrzeits & Research Hub:** Unified Yahrzeit calendar, Open Research Gaps, and Ruled-Out Records.
 
 ## How to Update the Website (Option A Workflow)

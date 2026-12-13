@@ -77,6 +77,115 @@ QUADRANT_KEY_MAP = {
     "Blima Maternal — Yablonovich & Feldman": "blima_maternal",
 }
 
+# Curated gazetteer of ancestral shtetls, cities, memorial sites, and modern family hubs
+# Ordered specific-first so city names match before country-level fallbacks.
+PLACE_GAZETTEER = [
+    # Hungary & Carpathian Ruthenia / Zakarpattia
+    ("hajdunanas", "Hajdúnánás, Hungary", "Central Europe", 47.845, 21.428, [r"hajd[uú]n[aá]n[aá]s"]),
+    ("abaujszanto", "Abaújszántó, Hungary", "Central Europe", 48.278, 21.192, [r"aba[uú]jsz[aá]nt[oó]"]),
+    ("nagykaroly", "Nagykároly (Carei), Romania", "Central Europe", 47.684, 22.467, [r"nagyk[aá]roly", r"\bcarei\b"]),
+    ("budapest", "Budapest, Hungary", "Central Europe", 47.498, 19.040, [r"budapest", r"[uú]jpest"]),
+    ("debrecen", "Debrecen, Hungary", "Central Europe", 47.532, 21.627, [r"debrecen"]),
+    ("bilke", "Bilky (Bilke), Zakarpattia", "Carpathian Ruthenia", 48.329, 23.139, [r"\bbilke\b", r"\bbilky\b"]),
+    ("hreblia", "Felsőkaraszló (Hreblia), Zakarpattia", "Carpathian Ruthenia", 48.288, 23.060, [r"fels[oő]karaszl[oó]", r"\bhreblia\b"]),
+    ("vlachovo", "Ölyvös (Vlachovo), Zakarpattia", "Carpathian Ruthenia", 48.165, 23.046, [r"[oö]lyv[oö]s", r"vlachovo"]),
+    ("roztoka", "Beregrosztoka (Roztoka), Zakarpattia", "Carpathian Ruthenia", 48.545, 23.134, [r"beregrosztoka", r"\broztoka\b"]),
+    ("mukachevo", "Mukachevo (Munkács), Zakarpattia", "Carpathian Ruthenia", 48.441, 22.718, [r"mukachevo", r"munk[aá]cs"]),
+    ("reghin", "Reghin (Mureș), Transylvania", "Central Europe", 46.776, 24.709, [r"\breghin\b", r"mure[sș]"]),
+    ("oradea", "Oradea (Nagyvárad), Romania", "Central Europe", 47.046, 21.919, [r"\boradea\b", r"nagyv[aá]rad"]),
+    ("suceava", "Shatz (Suceava), Bukovina", "Central Europe", 47.651, 26.255, [r"\bshatz\b", r"suceava"]),
+    # Poland, Galicia, Czechia, Belarus, Ukraine, Lithuania
+    ("krakow", "Kraków, Poland", "Eastern Europe", 50.064, 19.945, [r"krak[oó]w", r"cracow"]),
+    ("prague", "Prague, Bohemia", "Central Europe", 50.075, 14.437, [r"\bprague\b", r"praha"]),
+    ("warsaw", "Warsaw, Poland", "Eastern Europe", 52.230, 21.012, [r"\bwarsaw\b", r"warszawa"]),
+    ("lukow", "Łuków, Poland", "Eastern Europe", 51.929, 22.382, [r"[lł]uk[oó]w", r"olsznica", r"olszewnica"]),
+    ("lomza", "Łomża, Poland", "Eastern Europe", 53.178, 22.059, [r"[lł]om[zż]a"]),
+    ("ostroleka", "Ostrołęka, Poland", "Eastern Europe", 53.084, 21.576, [r"ostro[lł][eę]ka"]),
+    ("myszyniec", "Myszyniec, Poland", "Eastern Europe", 53.384, 21.345, [r"myszyniec"]),
+    ("mezerich", "Mezerich (Międzyrzec), Poland", "Eastern Europe", 51.984, 22.783, [r"mezerich", r"mi[eę]dzyrzec"]),
+    ("pistyn", "Pistyń, Galicia", "Eastern Europe", 48.361, 25.022, [r"pisty[nń]"]),
+    ("minsk", "Minsk, Belarus", "Eastern Europe", 53.900, 27.559, [r"\bminsk\b"]),
+    ("pinsk", "Pinsk, Belarus", "Eastern Europe", 52.115, 26.103, [r"\bpinsk\b"]),
+    ("dovid_horodok", "Dovid-Horodok, Belarus", "Eastern Europe", 52.056, 27.213, [r"dovid[- ]horodok", r"david[- ]horodok"]),
+    ("wileika", "Wileika (Vileyka), Belarus", "Eastern Europe", 54.491, 26.911, [r"wileika", r"vileyka"]),
+    ("lubashov", "Lubashov (Liubeshiv), Volhynia", "Eastern Europe", 51.763, 25.500, [r"lubashov", r"liubeshiv", r"volhynia"]),
+    ("bila_tserkva", "Bila Tserkva, Ukraine", "Eastern Europe", 49.796, 30.116, [r"bila tserkva"]),
+    ("vilnius", "Vilnius (Vilna), Lithuania", "Eastern Europe", 54.687, 25.280, [r"\bvilna\b", r"vilnius", r"\blithuania\b"]),
+    ("auschwitz", "Auschwitz (Memorial)", "Holocaust Memorial", 50.027, 19.203, [r"auschwitz"]),
+    ("bergen_belsen", "Bergen-Belsen (Memorial)", "Holocaust Memorial", 52.758, 9.908, [r"bergen[- ]belsen"]),
+    ("london", "London, United Kingdom", "Western Europe", 51.507, -0.128, [r"\blondon\b"]),
+    # Israel
+    ("jerusalem", "Jerusalem, Israel", "Israel", 31.777, 35.235, [r"jerusalem", r"old city", r"mea shearim", r"har hazetim", r"har hamenuchot", r"old yishuv"]),
+    ("tel_aviv", "Tel Aviv, Israel", "Israel", 32.085, 34.782, [r"tel aviv", r"ramat chen", r"jaffa"]),
+    ("haifa", "Haifa, Israel", "Israel", 32.794, 34.990, [r"\bhaifa\b", r"kiryat shmuel"]),
+    ("rehovot", "Rehovot, Israel", "Israel", 31.893, 34.811, [r"rehovot"]),
+    ("avnei_eitan", "Avnei Eitan, Golan Heights", "Israel", 32.819, 35.764, [r"avnei eitan", r"golan"]),
+    ("bnei_brak", "Bnei Brak, Israel", "Israel", 32.084, 34.834, [r"bnei brak"]),
+    # Latin America
+    ("bogota", "Bogotá, Colombia", "South America", 4.711, -74.072, [r"bogot[aá]", r"colombia"]),
+    ("mexico_city", "Mexico City, Mexico", "Latin America", 19.433, -99.133, [r"mexico city", r"\bcdmx\b", r"polanco"]),
+    ("guadalajara", "Guadalajara, Mexico", "Latin America", 20.659, -103.350, [r"guadalajara", r"jalisco"]),
+    # United States
+    ("brooklyn", "Brooklyn, NY", "United States", 40.678, -73.944, [r"brooklyn", r"williamsburg", r"boro park", r"borough park", r"flatbush", r"crown heights", r"kensington"]),
+    ("manhattan", "New York City, NY", "United States", 40.713, -74.006, [r"manhattan", r"\bbronx\b", r"staten island", r"laurelton", r"queens", r"\bnyc\b", r"new york"]),
+    ("monroe", "Monroe & Monsey, NY", "United States", 41.331, -74.187, [r"\bmonroe\b", r"\bmonsey\b", r"kiryas joel"]),
+    ("lakewood", "Lakewood & Ocean County, NJ", "United States", 40.098, -74.218, [r"lakewood", r"toms river", r"ocean county"]),
+    ("parsippany", "Parsippany / Northern NJ", "United States", 40.865, -74.417, [r"parsippany", r"lake hiawatha", r"woodbridge"]),
+    ("chicago", "Chicago, IL", "United States", 41.878, -87.630, [r"\bchicago\b", r"skokie", r"highland park"]),
+    ("detroit", "Detroit, MI", "United States", 42.331, -83.046, [r"\bdetroit\b"]),
+    ("cincinnati", "Cincinnati, OH", "United States", 39.103, -84.512, [r"cincinnati"]),
+    ("kansas_city", "Kansas City, MO", "United States", 39.100, -94.579, [r"kansas city"]),
+    ("new_orleans", "New Orleans, LA", "United States", 29.951, -90.072, [r"new orleans"]),
+    ("maryland", "Columbia & Baltimore, MD", "United States", 39.204, -76.861, [r"columbia,\s*md", r"baltimore", r"maryland"]),
+    ("hollywood_fl", "Hollywood & South Florida", "United States", 26.011, -80.149, [r"hollywood,\s*fl", r"south fl", r"south florida", r"boca raton", r"aventura"]),
+    ("miami_beach", "Miami Beach & Surfside, FL", "United States", 25.791, -80.130, [r"miami", r"surfside", r"bal harbour"]),
+    ("orlando_fl", "Central Florida", "United States", 28.161, -81.602, [r"davenport,\s*fl", r"orlando"]),
+    ("california", "Los Angeles & California", "United States", 34.052, -118.244, [r"los angeles", r"oakland", r"california"]),
+    # Broad regional fallbacks (only used if no specific city matched)
+    ("zakarpattia", "Zakarpattia (Subcarpathia)", "Carpathian Ruthenia", 48.400, 23.000, [r"zakarpattia", r"subcarpathia", r"carpathian"]),
+    ("hungary", "Hungary", "Central Europe", 47.162, 19.503, [r"\bhungary\b"]),
+    ("poland", "Poland", "Eastern Europe", 52.069, 19.480, [r"\bpoland\b", r"\bgalicia\b"]),
+    ("romania", "Transylvania / Romania", "Central Europe", 46.771, 23.623, [r"transylvania", r"\bromania\b"]),
+    ("belarus", "Belarus", "Eastern Europe", 53.710, 27.953, [r"\bbelarus\b", r"\brussia\b"]),
+    ("israel_general", "Israel", "Israel", 31.950, 35.050, [r"\bisrael\b"]),
+    ("mexico_general", "Mexico", "Latin America", 19.433, -99.133, [r"\bmexico\b"]),
+]
+
+FALLBACK_PLACE_KEYS = {"zakarpattia", "hungary", "poland", "romania", "belarus", "israel_general", "mexico_general"}
+
+
+def extract_places_from_location(loc_str):
+    """Return ordered list of matched place keys from a person's location string."""
+    if not loc_str:
+        return []
+    # Strip URLs & source citations inside location text so they don't false-match
+    clean = re.sub(r"https?://\S+", " ", loc_str)
+    clean = re.sub(r"Source[s]?:.*", " ", clean, flags=re.I)
+    lower = clean.lower()
+
+    hits = []
+    for key, label, region, lat, lng, patterns in PLACE_GAZETTEER:
+        earliest = None
+        for pat in patterns:
+            m = re.search(pat, lower)
+            if m and (earliest is None or m.start() < earliest):
+                earliest = m.start()
+        if earliest is not None:
+            hits.append((earliest, key))
+
+    if not hits:
+        return []
+    hits.sort(key=lambda x: x[0])
+    # Drop country-level fallbacks if specific cities were matched
+    specific = [k for _, k in hits if k not in FALLBACK_PLACE_KEYS]
+    ordered = specific if specific else [k for _, k in hits]
+    # Deduplicate preserving order
+    out = []
+    for k in ordered:
+        if k not in out:
+            out.append(k)
+    return out
+
 
 def run_cmd(cmd):
     res = subprocess.run(cmd, capture_output=True, text=True)
@@ -808,6 +917,70 @@ def main():
                     parts.append(first_src["summary"])
             p["bio"] = " ".join(parts).strip()
         p["tags"] = build_tags(p, p["source_ids"])
+        p["places"] = extract_places_from_location(p["location"])
+
+    # Build geocoded migration places & routes
+    gaz_lookup = {k: {"key": k, "label": lbl, "region": reg, "lat": lat, "lng": lng} for k, lbl, reg, lat, lng, _ in PLACE_GAZETTEER}
+    place_people = {}
+    for p in people:
+        for pk in p["places"]:
+            place_people.setdefault(pk, []).append(p["id"])
+
+    migration_places = []
+    for pk, pids in place_people.items():
+        g = gaz_lookup[pk]
+        quad_breakdown = {}
+        for pid in pids:
+            qk = people_map[pid]["q_key"]
+            quad_breakdown[qk] = quad_breakdown.get(qk, 0) + 1
+        migration_places.append({
+            **g,
+            "person_ids": pids,
+            "count": len(pids),
+            "quadrants": quad_breakdown,
+        })
+    migration_places.sort(key=lambda x: x["count"], reverse=True)
+
+    # Aggregate migration routes: within-person (A -> B) AND parent -> child generational moves
+    route_agg = {}
+
+    def add_route(fk, tk, qk, label_ex, is_living):
+        if fk == tk or fk not in gaz_lookup or tk not in gaz_lookup:
+            return
+        # Skip memorial destinations as starting hubs unless authentic
+        rk = (fk, tk, qk)
+        entry = route_agg.setdefault(rk, {
+            "from_key": fk,
+            "to_key": tk,
+            "q_key": qk,
+            "count": 0,
+            "deceased_count": 0,
+            "examples": [],
+        })
+        entry["count"] += 1
+        if not is_living:
+            entry["deceased_count"] += 1
+        if len(entry["examples"]) < 5 and label_ex not in entry["examples"]:
+            entry["examples"].append(label_ex)
+
+    for p in people:
+        is_liv = (p["living"] == "Living")
+        # 1. Lifetime migration steps (e.g., Bogotá -> Williamsburg -> Hollywood)
+        if len(p["places"]) >= 2:
+            for i in range(len(p["places"]) - 1):
+                add_route(p["places"][i], p["places"][i + 1], p["q_key"], p["display_name"] or p["full_name"], is_liv)
+        # 2. Parent -> Child generational migration
+        if p["places"]:
+            child_first = p["places"][0]
+            for parent_id in (p["father_id"], p["mother_id"]):
+                if parent_id and parent_id in people_map:
+                    par = people_map[parent_id]
+                    if par["places"]:
+                        par_origin = par["places"][0]
+                        if par_origin != child_first:
+                            add_route(par_origin, child_first, p["q_key"], f"{par['display_name']} → {p['display_name']}", is_liv)
+
+    migration_routes = sorted(route_agg.values(), key=lambda x: x["count"], reverse=True)
 
     # Build generations list sorted newest (Gen 4) to oldest (Gen -12)
     gen_counts = {}
@@ -837,6 +1010,9 @@ def main():
             "title": cfg["site_title"],
             "subtitle": cfg["site_subtitle"],
             "domain": cfg["domain"],
+            "contact_email": cfg.get("contact_email", "sirmoe@gmail.com"),
+            "github_repo": cfg.get("github_repo", "IamSirMoe/tree-sirmoe-com"),
+            "submission_endpoint": cfg.get("submission_endpoint", ""),
             "synced_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "total_people": len(people),
             "living_count": sum(1 for p in people if p["living"] == "Living"),
@@ -851,6 +1027,8 @@ def main():
             "yahrzeits_count": len(yahrzeits),
             "ruled_out_count": len(ruled_out),
             "gaps_count": len(gaps),
+            "mapped_places_count": len(migration_places),
+            "mapped_people_count": sum(1 for p in people if p["places"]),
             "quadrant_counts": quad_counts,
         },
         "generations": generations,
@@ -861,13 +1039,17 @@ def main():
         "yahrzeits": yahrzeits,
         "ruled_out": ruled_out,
         "gaps": gaps,
+        "migration": {
+            "places": migration_places,
+            "routes": migration_routes,
+        },
     }
 
     OUT_JSON.write_text(json.dumps(dataset, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size_kb = OUT_JSON.stat().st_size / 1024
     print(f"\nDONE! Wrote {OUT_JSON} ({size_kb:.1f} KB)")
-    print(f"  People: {len(people)} | Sources: {len(sources)} | Local docs: {dataset['meta']['local_docs_count']}")
-    print(f"  Chronicles: {len(chronicles)} | Yahrzeits: {len(yahrzeits)} | Gaps: {len(gaps)} | Ruled-out: {len(ruled_out)}")
+    print(f"  People: {len(people)} | Mapped: {dataset['meta']['mapped_people_count']} across {len(migration_places)} places & {len(migration_routes)} routes")
+    print(f"  Sources: {len(sources)} | Local docs: {dataset['meta']['local_docs_count']} | Chronicles: {len(chronicles)}")
 
 
 if __name__ == "__main__":

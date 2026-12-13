@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <meta name="description" content="Moe & Blima Friedman — Sixteen Generations of Family Genealogy, Stories & Primary Archival Documents for Daniel, Sara & Ariel." />
+  <meta name="description" content="Moe & Blima Friedman — Sixteen Generations of Family Genealogy, Stories, Migration Map & Primary Archival Documents for Daniel, Sara & Ariel." />
   <title>Moe &amp; Blima — Family Genealogy Atlas (tree.sirmoe.com)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c4e5e'/%3E%3Cpath d='M16 25 C16 18 10 15 6 8 M16 25 C15 18 13 13 12 6 M16 25 C17 18 19 13 20 6 M16 25 C16 18 22 15 26 8' stroke='%23f7f5ef' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='16' cy='25' r='2.4' fill='%23f7f5ef'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -40,21 +41,54 @@
       </div>
 
       <nav class="main-nav" aria-label="Primary sections">
-        <button class="nav-btn active" data-view="tree" id="nav-tree">Family Tree</button>
+        <button class="nav-btn active" data-view="tree" id="nav-tree">Tree</button>
         <button class="nav-btn" data-view="atlas" id="nav-atlas">Atlas <span class="nav-count" id="cnt-people">–</span></button>
         <button class="nav-btn" data-view="directory" id="nav-directory">Directory</button>
-        <button class="nav-btn" data-view="archive" id="nav-archive">Documents <span class="nav-count" id="cnt-docs">–</span></button>
+        <button class="nav-btn" data-view="map" id="nav-map">Map</button>
+        <button class="nav-btn" data-view="archive" id="nav-archive">Docs <span class="nav-count" id="cnt-docs">–</span></button>
         <button class="nav-btn" data-view="chronicles" id="nav-chronicles">Stories</button>
-        <button class="nav-btn" data-view="memorials" id="nav-memorials">Yahrzeits &amp; Research</button>
+        <button class="nav-btn" data-view="memorials" id="nav-memorials">Yahrzeits</button>
       </nav>
 
-      <button id="themeToggle" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
-        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="openStoryModalBtn" class="btn-subtle header-cta" type="button" title="Submit a family story, photo tip, or correction">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>Add Story</span>
+        </button>
+
+        <button id="privacyToggle" class="btn-subtle privacy-btn" type="button" aria-pressed="false" title="Toggle Living-Person Privacy Shield">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span id="privacyBtnLabel">Privacy: Off</span>
+        </button>
+
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Living Privacy Active Notice Bar -->
+  <div class="privacy-banner" id="privacyBanner" hidden>
+    <div class="privacy-banner-inner">
+      <div class="privacy-banner-text">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span><strong>Privacy Shield Active:</strong> Living relatives’ birth dates, locations, stories, and personal records are redacted. All historical ancestors remain fully visible.</span>
+      </div>
+      <div class="privacy-banner-actions">
+        <button type="button" class="btn-subtle" id="copySafeLinkBtn">Copy Privacy-Safe Link</button>
+        <button type="button" class="btn-subtle" id="disablePrivacyBtn">Show All Details</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Hero Summary -->
   <section class="hero" id="heroSection">
@@ -67,7 +101,7 @@
     </div>
   </section>
 
-  <!-- Shared Filter Bar (shown on Tree / Atlas / Directory) -->
+  <!-- Shared Filter Bar (shown on Tree / Atlas / Directory / Map) -->
   <div class="filter-bar" id="filterBar">
     <div class="filter-bar-inner">
       <div class="chip-group" id="quadrantChips"></div>
@@ -98,7 +132,7 @@
   <main class="main-content" id="mainContent">
     <div class="empty-state">
       <h3>Loading Family Genealogy Archive…</h3>
-      <p>Preparing 16 generations of people, stories, and archival scans.</p>
+      <p>Preparing 16 generations of people, stories, migration routes, and archival scans.</p>
     </div>
   </main>
 
@@ -133,6 +167,67 @@
     </div>
   </div>
 
+  <!-- Submit a Story / Correction Modal -->
+  <div class="lightbox-backdrop" id="storyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div class="story-modal">
+      <div class="lightbox-head">
+        <div>
+          <h3 class="lightbox-title" id="storyModalTitle">Share a Family Story or Correction</h3>
+          <div class="lightbox-sub">Help grow the Friedman, Lieberman, Weinschneider &amp; Yablonovich family archive</div>
+        </div>
+        <button type="button" class="icon-btn" id="storyModalCloseBtn" aria-label="Close form">&times;</button>
+      </div>
+      <form id="storySubmitForm" class="story-form">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Submission Type</span>
+            <select id="sfType" required>
+              <option value="Family Story / Memory">Family Story / Memory</option>
+              <option value="Date, Name or Place Correction">Date, Name or Place Correction</option>
+              <option value="Add a Missing Relative">Add a Missing Relative</option>
+              <option value="Photo or Archival Document">Photo or Archival Document</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>About Person (optional)</span>
+            <input id="sfPerson" type="text" list="sfPeopleList" placeholder="e.g. Avraham Meir Friedman (FAM-013)" />
+            <datalist id="sfPeopleList"></datalist>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Your Name *</span>
+            <input id="sfAuthor" type="text" required placeholder="Your full name" />
+          </label>
+          <label class="form-field">
+            <span>Your Relationship</span>
+            <input id="sfRelation" type="text" placeholder="e.g. Cousin, Granddaughter, Family Historian" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Story, Memory, or Correction Details *</span>
+          <textarea id="sfBody" rows="5" required placeholder="Share a memory, Hebrew name, birth/yahrzeit date, shtetl detail, or correction..."></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Photo / Source Link (optional)</span>
+          <input id="sfLink" type="url" placeholder="Google Drive, Ancestry, JewishGen, or photo album link" />
+        </label>
+
+        <div class="story-form-footer">
+          <div class="story-form-hint">Choose how to send this to Moe — no account needed:</div>
+          <div class="story-form-buttons">
+            <button type="submit" class="btn-primary" id="sfSendEmailBtn">Send via Email</button>
+            <button type="button" class="btn-subtle" id="sfCopyBtn">Copy for WhatsApp / Text</button>
+            <button type="button" class="btn-subtle" id="sfGithubBtn">Submit on GitHub ↗</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -141,6 +236,7 @@
     Moe &amp; Blima Family Genealogy Archive • tree.sirmoe.com
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js" defer></script>
 </body>
 </html>
