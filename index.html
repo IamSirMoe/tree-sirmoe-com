@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="description" content="Moe & Blima Friedman — Sixteen Generations of Family Genealogy, Stories & Primary Archival Documents for Daniel, Sara & Ariel." />
+  <title>Moe &amp; Blima — Family Genealogy Atlas (tree.sirmoe.com)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c4e5e'/%3E%3Cpath d='M16 25 C16 18 10 15 6 8 M16 25 C15 18 13 13 12 6 M16 25 C17 18 19 13 20 6 M16 25 C16 18 22 15 26 8' stroke='%23f7f5ef' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='16' cy='25' r='2.4' fill='%23f7f5ef'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#tree" class="brand" id="brandHomeLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <path d="M16 26 C16 18 10 15 6 7 M16 26 C15 18 13 13 12 5 M16 26 C17 18 19 13 20 5 M16 26 C16 18 22 15 26 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="16" cy="26" r="2.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">Moe &amp; Blima</div>
+          <div class="brand-sub">tree.sirmoe.com</div>
+        </div>
+      </a>
+
+      <div class="global-search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="globalSearch" class="global-search-input" type="text" autocomplete="off" placeholder="Search people, Hebrew names, places, docs..." aria-label="Search genealogy archive" />
+        <span class="search-kbd" id="searchKbd">/</span>
+        <button id="searchClearBtn" class="search-clear-btn" type="button" hidden aria-label="Clear search">&times;</button>
+        <div id="searchDropdown" class="search-dropdown" role="listbox"></div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary sections">
+        <button class="nav-btn active" data-view="tree" id="nav-tree">Family Tree</button>
+        <button class="nav-btn" data-view="atlas" id="nav-atlas">Atlas <span class="nav-count" id="cnt-people">–</span></button>
+        <button class="nav-btn" data-view="directory" id="nav-directory">Directory</button>
+        <button class="nav-btn" data-view="archive" id="nav-archive">Documents <span class="nav-count" id="cnt-docs">–</span></button>
+        <button class="nav-btn" data-view="chronicles" id="nav-chronicles">Stories</button>
+        <button class="nav-btn" data-view="memorials" id="nav-memorials">Yahrzeits &amp; Research</button>
+      </nav>
+
+      <button id="themeToggle" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Summary -->
+  <section class="hero" id="heroSection">
+    <div class="hero-inner">
+      <div>
+        <h1 id="heroTitle">Moe &amp; Blima — Family Genealogy Atlas</h1>
+        <p class="hero-sub" id="heroSubtitle">Sixteen Generations of Family History, Stories &amp; Primary Archives for Daniel, Sara &amp; Ariel.</p>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+  </section>
+
+  <!-- Shared Filter Bar (shown on Tree / Atlas / Directory) -->
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-bar-inner">
+      <div class="chip-group" id="quadrantChips"></div>
+      <select id="genFilter" class="filter-select" aria-label="Filter by generation">
+        <option value="all">All Generations</option>
+      </select>
+      <select id="livingFilter" class="filter-select" aria-label="Filter by living status">
+        <option value="all">Living &amp; Deceased</option>
+        <option value="Living">Living Only</option>
+        <option value="Deceased">Deceased Only</option>
+      </select>
+      <select id="specialFilter" class="filter-select" aria-label="Special filters">
+        <option value="all">All Records</option>
+        <option value="direct">Direct Ancestors</option>
+        <option value="has_story">Has Story / Bio</option>
+        <option value="has_docs">Has Linked Documents</option>
+        <option value="verified">Primary Verified</option>
+        <option value="candidate">Candidates to Verify</option>
+      </select>
+      <div class="filter-summary">
+        <span id="filterCountLabel">Loading...</span>
+        <button id="resetFiltersBtn" class="link-reset" type="button" hidden>Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active View Canvas -->
+  <main class="main-content" id="mainContent">
+    <div class="empty-state">
+      <h3>Loading Family Genealogy Archive…</h3>
+      <p>Preparing 16 generations of people, stories, and archival scans.</p>
+    </div>
+  </main>
+
+  <!-- Slide-Over Person Dossier Drawer -->
+  <div class="drawer-backdrop" id="dossierBackdrop" role="dialog" aria-modal="true" aria-labelledby="dossierName">
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div id="dossierBadges" class="tag-row"></div>
+          <h2 class="drawer-title" id="dossierName"></h2>
+          <div class="drawer-hebrew hebrew" id="dossierHebrew"></div>
+        </div>
+        <button class="icon-btn" id="dossierCloseBtn" type="button" aria-label="Close profile">&times;</button>
+      </div>
+      <div class="drawer-actions" id="dossierActions"></div>
+      <div class="drawer-body" id="dossierBody"></div>
+    </aside>
+  </div>
+
+  <!-- Archival Document Lightbox / Reader Modal -->
+  <div class="lightbox-backdrop" id="lightboxBackdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-modal">
+      <div class="lightbox-head">
+        <div>
+          <h3 class="lightbox-title" id="lightboxTitle"></h3>
+          <div class="lightbox-sub" id="lightboxSub"></div>
+        </div>
+        <div class="lightbox-controls" id="lightboxControls"></div>
+      </div>
+      <div class="lightbox-body" id="lightboxBody"></div>
+      <div class="lightbox-foot" id="lightboxFoot"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer" id="siteFooter">
+    Moe &amp; Blima Family Genealogy Archive • tree.sirmoe.com
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

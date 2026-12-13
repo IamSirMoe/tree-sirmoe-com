@@ -1,0 +1,39 @@
+{
+  "site_title": "Moe & Blima — Family Genealogy Atlas",
+  "site_subtitle": "Sixteen Generations of Family History, Stories & Primary Archives for Daniel, Sara & Ariel",
+  "domain": "tree.sirmoe.com",
+  "master_sheet_id": "1zF460q9_07L3z20Z0MYz492R3G4keim9v5F7YxhnYYI",
+  "primary_sources_folder_id": "1J3p_6MljTqUzcRno6nQgHJXwKFTeFE-u",
+  "oral_history_folder_id": "1EEc4IchAX3iPHTF_WcfeOx3AYUO997Ja",
+  "quadrant_docs": [
+    {
+      "q_key": "moe_paternal",
+      "title": "Quadrant 1 — Friedman & Goldman Lineage",
+      "subtitle": "Hajdúnánás & Abaújszántó (Hungary) • Old Yishuv Jerusalem • Williamsburg & Bogotá",
+      "drive_id": "1Nrq70qYdtO2ZicAfx-8XMYgm0mZyjArUsbShlhuhMqw"
+    },
+    {
+      "q_key": "moe_maternal",
+      "title": "Quadrant 2 — Lieberman, Angerman & Braun Lineage",
+      "subtitle": "Carpathian Ruthenia & Hungary • Boro Park, Brooklyn • South Florida",
+      "drive_id": "1bEjWZVuV7HtmzUY1R71TWWIjHy7fUhVTtYD0-pl5ufk"
+    },
+    {
+      "q_key": "blima_paternal",
+      "title": "Quadrant 3 — Weinschneider, Weingarten & Meyers Lineage",
+      "subtitle": "Poland & Galicia • Chicago, New York & Miami Beach • Rabbinical & Community Heritage",
+      "drive_id": "1OVtZNA3i-4Uw2eTDY7HVa4-4JD6rWSwHzSO7PRWDfQ4"
+    },
+    {
+      "q_key": "blima_maternal",
+      "title": "Quadrant 4 — Yablonovich & Feldman Lineage",
+      "subtitle": "Poland & Lithuania • Mexico City & Miami • 16-Generation Rabbinical Roots",
+      "drive_id": "1jTUycK7DY2Jx1uqdNcjWvsGLyZMtCO0UBhdCz8qxy6Y"
+    }
+  ],
+  "max_asset_bytes": 45000000,
+  "image_max_dim": 2000,
+  "image_quality": 84,
+  "thumb_max_dim": 440,
+  "thumb_quality": 76
+}
