@@ -42,9 +42,10 @@
 
       <nav class="main-nav" aria-label="Primary sections">
         <button class="nav-btn active" data-view="tree" id="nav-tree">Tree</button>
-        <button class="nav-btn" data-view="atlas" id="nav-atlas">Atlas <span class="nav-count" id="cnt-people">–</span></button>
+        <button class="nav-btn" data-view="atlas" id="nav-atlas">People <span class="nav-count" id="cnt-people">–</span></button>
         <button class="nav-btn" data-view="directory" id="nav-directory">Directory</button>
         <button class="nav-btn" data-view="map" id="nav-map">Map</button>
+        <button class="nav-btn" data-view="capsules" id="nav-capsules">Capsules</button>
         <button class="nav-btn" data-view="archive" id="nav-archive">Docs <span class="nav-count" id="cnt-docs">–</span></button>
         <button class="nav-btn" data-view="chronicles" id="nav-chronicles">Stories</button>
         <button class="nav-btn" data-view="memorials" id="nav-memorials">Yahrzeits</button>
@@ -222,6 +223,172 @@
             <button type="submit" class="btn-primary" id="sfSendEmailBtn">Send via Email</button>
             <button type="button" class="btn-subtle" id="sfCopyBtn">Copy for WhatsApp / Text</button>
             <button type="button" class="btn-subtle" id="sfGithubBtn">Submit on GitHub ↗</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Time Capsule Entry Modal -->
+  <div class="lightbox-backdrop" id="capsuleModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="capsuleModalTitle">
+    <div class="story-modal">
+      <div class="lightbox-head">
+        <div>
+          <h3 class="lightbox-title" id="capsuleModalTitle">Add to a Time Capsule</h3>
+          <div class="lightbox-sub">Write a birthday letter, seal an "Open When..." card, log a quote, or record a voice note</div>
+        </div>
+        <button type="button" class="icon-btn" id="capsuleModalCloseBtn" aria-label="Close capsule composer">&times;</button>
+      </div>
+      <form id="capsuleForm" class="story-form">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>For Child *</span>
+            <select id="cfChild" required>
+              <option value="daniel">Daniel (דניאל)</option>
+              <option value="sara">Sara (שרה)</option>
+              <option value="ariel">Ariel (אריאל)</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>Capsule Type *</span>
+            <select id="cfKind" required>
+              <option value="letter">Yearly Birthday Letter</option>
+              <option value="open_when_date">Date-Locked "Open When..." Envelope</option>
+              <option value="open_when_milestone">Milestone "Open When..." Envelope</option>
+              <option value="quote">Funny Quote / Saying by Age</option>
+              <option value="voice">Voice Recording / Audio Note</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Title *</span>
+          <input id="cfTitle" type="text" required placeholder="e.g. Happy 4th Birthday Sara! or Open on Your Wedding Day" />
+        </label>
+
+        <div class="form-grid-2">
+          <label class="form-field" id="cfAgeWrap">
+            <span>Child's Age / Era</span>
+            <input id="cfAge" type="text" placeholder="e.g. Age 3, Age 14, First Summer" />
+          </label>
+          <label class="form-field">
+            <span>Written / Recorded By</span>
+            <input id="cfAuthor" type="text" value="Moe & Blima" placeholder="e.g. Abba, Ima, Moe & Blima" />
+          </label>
+        </div>
+
+        <div class="form-grid-2" id="cfUnlockRow" hidden>
+          <label class="form-field" id="cfUnlockDateWrap">
+            <span>Unlock Date *</span>
+            <input id="cfUnlockDate" type="date" />
+          </label>
+          <label class="form-field" id="cfMilestoneWrap" hidden>
+            <span>Milestone Prompt *</span>
+            <input id="cfMilestone" type="text" placeholder="e.g. Your Wedding Day, First Day of College" />
+          </label>
+          <label class="form-field">
+            <span>Location</span>
+            <input id="cfLocation" type="text" value="Hollywood, FL" placeholder="e.g. Hollywood, FL" />
+          </label>
+        </div>
+
+        <!-- Voice Recorder Section (shown when kind === 'voice') -->
+        <div class="voice-recorder-box" id="cfVoiceWrap" hidden>
+          <div class="voice-rec-row">
+            <button type="button" class="btn-primary" id="cfRecordBtn">● Start Recording</button>
+            <button type="button" class="btn-subtle" id="cfStopRecBtn" disabled>■ Stop</button>
+            <span class="mono" id="cfRecTimer">00:00</span>
+          </div>
+          <audio id="cfAudioPreview" controls hidden style="width:100%;margin-top:8px;"></audio>
+          <div class="voice-rec-hint" id="cfVoiceHint">Or paste a path/URL to an audio file stored in <code>assets/capsules/</code>:</div>
+          <input id="cfAudioUrl" type="text" placeholder="assets/capsules/sara-age-3.mp3 (optional if recorded above)" />
+        </div>
+
+        <label class="form-field">
+          <span id="cfBodyLabel">Letter / Quote / Transcript *</span>
+          <textarea id="cfBody" rows="5" required placeholder="Write something they will treasure years from now..."></textarea>
+        </label>
+
+        <label class="form-field" id="cfContextWrap" hidden>
+          <span>Moment / Context (optional)</span>
+          <input id="cfContext" type="text" placeholder="e.g. At the Shabbos table after Havdalah" />
+        </label>
+
+        <div class="story-form-footer">
+          <div class="story-form-hint">Saves immediately to this browser and can be exported into <code>data/capsules.json</code> for permanent GitHub archival.</div>
+          <div class="story-form-buttons">
+            <button type="submit" class="btn-primary" id="cfSaveBtn">Seal &amp; Save to Capsule</button>
+            <button type="button" class="btn-subtle" id="cfExportAfterBtn">Save &amp; Download capsules.json</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Place / Travel Pin Modal -->
+  <div class="lightbox-backdrop" id="placePinModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="placePinModalTitle">
+    <div class="story-modal">
+      <div class="lightbox-head">
+        <div>
+          <h3 class="lightbox-title" id="placePinModalTitle">Pin a Family Place or Travel Memory</h3>
+          <div class="lightbox-sub">Add a childhood street, ancestral landmark, or family trip to the Where We Lived &amp; Traveled atlas</div>
+        </div>
+        <button type="button" class="icon-btn" id="placePinModalCloseBtn" aria-label="Close pin composer">&times;</button>
+      </div>
+      <form id="placePinForm" class="story-form">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Place Name *</span>
+            <input id="pfLabel" type="text" required placeholder="e.g. 13th Ave Bakery, Boro Park or Rome Family Trip" />
+          </label>
+          <label class="form-field">
+            <span>Category *</span>
+            <select id="pfCategory" required>
+              <option value="travel">Family Travel &amp; Trip</option>
+              <option value="childhood_block">Childhood Block / Street</option>
+              <option value="family_home">Family Home</option>
+              <option value="ancestral_hub">Ancestral Town / Landmark</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Region / Country *</span>
+            <input id="pfRegion" type="text" required placeholder="e.g. Brooklyn, NY or Israel or Italy" />
+          </label>
+          <label class="form-field">
+            <span>Year / Era</span>
+            <input id="pfEra" type="text" placeholder="e.g. Summer 2026 or 1980s" />
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>Latitude *</span>
+            <input id="pfLat" type="number" step="0.0001" required placeholder="e.g. 40.6345" />
+          </label>
+          <label class="form-field">
+            <span>Longitude *</span>
+            <input id="pfLng" type="number" step="0.0001" required placeholder="e.g. -73.9905" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Place Story or Travel Memory *</span>
+          <textarea id="pfStory" rows="4" required placeholder="Who lived or traveled here? What street, shul, or memory should the kids remember?"></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Street / Trip Photo URL (optional)</span>
+          <input id="pfPhotoUrl" type="url" placeholder="https://... or assets/places/photo.jpg" />
+        </label>
+
+        <div class="story-form-footer">
+          <div class="story-form-hint">Tip: You can click anywhere on the map in "Pick Location" mode to auto-fill coordinates. Export <code>data/places_stories.json</code> to commit permanently.</div>
+          <div class="story-form-buttons">
+            <button type="submit" class="btn-primary" id="pfSaveBtn">Add Pin to Atlas</button>
+            <button type="button" class="btn-subtle" id="pfExportAfterBtn">Save &amp; Download places_stories.json</button>
           </div>
         </div>
       </form>

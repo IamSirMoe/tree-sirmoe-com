@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-13",
+  "description": "Curated neighborhood stories, childhood blocks, and family travel pins for the Where We Lived & Traveled interactive atlas (atlas.sirmoe.com / tree.sirmoe.com/#map). Edit directly or export additions from the site.",
+  "place_notes": {
+    "brooklyn": {
+      "category": "childhood_block",
+      "era": "1950s–Present",
+      "headline": "Boro Park, Kensington & Williamsburg — Childhood Blocks & Family Roots",
+      "story": "Brooklyn is the single largest geographic hub in our archive, anchoring three generations of Friedman and Lieberman life. From Williamsburg (11211) where Yuda grew up after arriving from Bogotá, to Boro Park and Kensington (11219, 11215, 11220) where Moe was born and Toby Lieberman grew up, Brooklyn's avenues, yeshivos, and Shabbos tables bridged the Old World and modern American Jewish life.",
+      "landmarks": [
+        "Boro Park & Kensington (11219 / 11215 / 11220)",
+        "Williamsburg (11211)",
+        "Brooklyn Marriage & Community Archives"
+      ],
+      "street_photos": []
+    },
+    "hollywood_fl": {
+      "category": "family_home",
+      "era": "1990s–Present",
+      "headline": "Hollywood & South Florida — Today's Home Base for Daniel, Sara & Ariel",
+      "story": "Home to Moe, Blima, Daniel, Sara, and Ariel—along with grandparents, aunts, uncles, and cousins across Hollywood and Hallandale Beach. South Florida is where all four family quadrants—Friedman, Lieberman, Weinschneider, and Yablonovich—finally converged under one roof.",
+      "landmarks": [
+        "Hollywood, FL",
+        "Hallandale Beach, FL (33009)",
+        "South Florida Family Hub"
+      ],
+      "street_photos": []
+    },
+    "miami_beach": {
+      "category": "childhood_block",
+      "era": "1970s–Present",
+      "headline": "Miami Beach & Surfside — Blima's Childhood Streets",
+      "story": "Where Blima grew up (Miami Beach 33140) and where generations of the Weinschneider, Meyers, and Yablonovich families built community life along the coast—connecting Chicago, Mexico City, and South Florida.",
+      "landmarks": [
+        "Miami Beach (33140)",
+        "Surfside & Bal Harbour"
+      ],
+      "street_photos": []
+    },
+    "bogota": {
+      "category": "ancestral_hub",
+      "era": "1950s–Present",
+      "headline": "Bogotá, Colombia — The Andean Chapter of the Friedman Line",
+      "story": "After the war, Avraham Meir Friedman settled in Bogotá, Colombia, where Yuda Friedman was born in 1954 (20 Av 5714) before eventually moving to Williamsburg, Brooklyn. Bogotá remains a living branch of the Friedman family story.",
+      "landmarks": [
+        "Bogotá, Colombia (Yuda Friedman birthplace, 1954)"
+      ],
+      "street_photos": []
+    },
+    "mexico_city": {
+      "category": "ancestral_hub",
+      "era": "1920s–Present",
+      "headline": "Mexico City — Yablonovich, Feldman & Weinschneider Community Roots",
+      "story": "A vibrant center for Blima's maternal and paternal family—home to Efraim Menachem Mendel Yablonovich z\"l, HaGaon Rabbi Shmuel Tuvia Stern zt\"l, and decades of extended family life linking Poland and Lithuania to Latin America and Miami.",
+      "landmarks": [
+        "Mexico City Jewish Community",
+        "Yablonovich & Stern Family Archives"
+      ],
+      "street_photos": []
+    },
+    "jerusalem": {
+      "category": "ancestral_hub",
+      "era": "1800s–Present",
+      "headline": "Old Yishuv Jerusalem — Salant & Goldman Ancestral Heritage",
+      "story": "Before statehood, the Salant and Goldman ancestors settled in the Old Yishuv of Jerusalem. Beylah (Baila) Friedman née Goldman was born here in 1928, carrying a multi-generational Jerusalemite legacy from Vilnius (Vilna) through Har HaMenuchot and today's family in Israel.",
+      "landmarks": [
+        "Old Yishuv, Jerusalem",
+        "Har HaMenuchot Cemetery"
+      ],
+      "street_photos": []
+    },
+    "hajdunanas": {
+      "category": "ancestral_hub",
+      "era": "1850s–1944",
+      "headline": "Hajdúnánás, Hungary — Friedman & Landeszman Ancestral Town",
+      "story": "Civil and rabbinical birth registers (LDS 642810) document thirteen children of Adolf Mór (Avraham Meir) Friedman and Rozi Landeszman in Hajdúnánás, including their 1944 ghetto residence on Klapka Street recorded in Yad Vashem archives.",
+      "landmarks": [
+        "Hajdú County Civil Registers (1870s–1890s)",
+        "Klapka Street (1944 archival record)"
+      ],
+      "street_photos": []
+    },
+    "abaujszanto": {
+      "category": "ancestral_hub",
+      "era": "1820s–1880s",
+      "headline": "Abaújszántó, Hungary — Earliest Documented Friedman Origins",
+      "story": "In northeastern Hungary's wine hills, Lezer (Lőrinc) Friedman and Hani Schwarz raised their family before the next generation settled in Hajdúnánás.",
+      "landmarks": [
+        "Abaúj County, Historic Hungary"
+      ],
+      "street_photos": []
+    },
+    "vlachovo": {
+      "category": "ancestral_hub",
+      "era": "1860s–1944",
+      "headline": "Ölyvös (Vlachovo), Carpathian Ruthenia — Angerman & Braun Shtetl",
+      "story": "Nestled in the Carpathian foothills of Zakarpattia, Ölyvös (Vlachovo) alongside nearby Bilky and Hreblia was home to Reb Aharon Angerman, Miriam Braun, and Bubby Suri Lieberman—preserved through 28 archival documents and testimonies.",
+      "landmarks": [
+        "Ölyvös (Vlachovo)",
+        "Bilky & Felsőkaraszló (Hreblia)"
+      ],
+      "street_photos": []
+    },
+    "lukow": {
+      "category": "ancestral_hub",
+      "era": "1870s–1930s",
+      "headline": "Łuków, Poland — Weinschneider Ancestral Town",
+      "story": "In eastern Poland, Yom Tov Lipman Wajbsznaider and Rev. Rabbi Abram Weinschneider rooted the Weinschneider family before carrying Torah scholarship and community leadership to Detroit, Chicago, and Mexico City.",
+      "landmarks": [
+        "Łuków, Lublin Voivodeship, Poland"
+      ],
+      "street_photos": []
+    },
+    "myszyniec": {
+      "category": "ancestral_hub",
+      "era": "1860s–1930s",
+      "headline": "Myszyniec & Łomża, Poland — Jabłonowicz (Yablonovich) Origins",
+      "story": "In the Kurpie region near Ostrołęka and Łomża, Pinches Jabłonowicz, Leia Bursztyn, and R' Itzjak Yaakov Yablonovich lived before the family crossed the Atlantic to build a new chapter in Mexico City.",
+      "landmarks": [
+        "Myszyniec, Poland",
+        "Ostrołęka & Łomża District"
+      ],
+      "street_photos": []
+    },
+    "lubashov": {
+      "category": "ancestral_hub",
+      "era": "1800s–1920s",
+      "headline": "Lubashov (Liubeshiv), Volhynia — Weingarten Chassidic Dynasty",
+      "story": "Seat of Admor Rabbi Shmaryahu Weingarten zt\"l and Rabbi Yaakov Leib of Lubashov—the spiritual lineage of Rebbetzin Feiga Sara Weinschneider a\"h.",
+      "landmarks": [
+        "Lubashov (Liubeshiv), Historic Volhynia"
+      ],
+      "street_photos": []
+    },
+    "chicago": {
+      "category": "ancestral_hub",
+      "era": "1920s–2000s",
+      "headline": "Chicago, IL — Rabbi Sidney & Sara Weinschneider Community Legacy",
+      "story": "A major American anchor for the Weinschneider and Meyers lines, spanning 40 documented relatives and decades of rabbinical and family life.",
+      "landmarks": [
+        "Chicago Jewish Community",
+        "Weinschneider & Meyers Family Archives"
+      ],
+      "street_photos": []
+    },
+    "detroit": {
+      "category": "ancestral_hub",
+      "era": "1910s–1980s",
+      "headline": "Detroit, MI — Weinschneider, Meyers & Grushkin Pioneers",
+      "story": "Early 20th-century American gateway for Rev. Abram Weinschneider and the Meyers & Grushkin families, documented through 38 relatives and primary census records.",
+      "landmarks": [
+        "Detroit, Michigan"
+      ],
+      "street_photos": []
+    },
+    "krakow": {
+      "category": "ancestral_hub",
+      "era": "1520s–1700s",
+      "headline": "Kraków, Poland — 16th & 17th Century Rabbinical Roots (Megaleh Amukot)",
+      "story": "Our deepest documented Polish roots reach back to 16th-century Kraków, including Rabbi Natan Nata Shapira (the Megaleh Amukot, Gen -10) and HaKadosh Rabbi Yeshayahu of Kraków (Gen -8).",
+      "landmarks": [
+        "Kazimierz Quarter, Kraków"
+      ],
+      "street_photos": []
+    },
+    "vilnius": {
+      "category": "ancestral_hub",
+      "era": "1760s–1850s",
+      "headline": "Vilnius (Vilna), Lithuania — Salant Rabbinical Roots",
+      "story": "Home to HaGaon Rabbi Tzvi Hirsch ben Chaim (Salant) and earlier generations before the family's historic aliyah to Old Yishuv Jerusalem.",
+      "landmarks": [
+        "Historic Vilna, Lithuania"
+      ],
+      "street_photos": []
+    }
+  },
+  "custom_pins": [
+    {
+      "id": "pin-boro-park",
+      "label": "Boro Park & Kensington, Brooklyn",
+      "region": "Childhood Block • New York",
+      "category": "childhood_block",
+      "lat": 40.6345,
+      "lng": -73.9905,
+      "era": "1950s–1990s",
+      "story": "The childhood blocks of Moe Friedman and Toby Lieberman—13th Avenue bakeries, neighborhood shuls, and family apartments across zip codes 11219, 11215, and 11220.",
+      "person_ids": ["FAM-001", "FAM-002", "FAM-004", "FAM-009", "FAM-012"],
+      "linked_place_key": "brooklyn",
+      "photos": []
+    },
+    {
+      "id": "pin-williamsburg",
+      "label": "Williamsburg, Brooklyn (11211)",
+      "region": "Childhood Block • New York",
+      "category": "childhood_block",
+      "lat": 40.7081,
+      "lng": -73.9571,
+      "era": "1950s–2001",
+      "story": "First New York home for the Friedman-Goldman family after Bogotá and Jerusalem—where Yuda grew up and where Beylah (Baila) Friedman lived until 2001.",
+      "person_ids": ["FAM-001", "FAM-014"],
+      "linked_place_key": "brooklyn",
+      "photos": []
+    },
+    {
+      "id": "pin-miami-beach-33140",
+      "label": "Mid-Beach / 41st Street, Miami Beach",
+      "region": "Childhood Block • Florida",
+      "category": "childhood_block",
+      "lat": 25.8135,
+      "lng": -80.1255,
+      "era": "1980s–2000s",
+      "story": "Blima's childhood neighborhood in Miami Beach (33140)—ocean breezes, 41st Street community life, and family Shabbosim near the beach.",
+      "person_ids": ["FAM-005"],
+      "linked_place_key": "miami_beach",
+      "photos": []
+    },
+    {
+      "id": "pin-hollywood-home",
+      "label": "Hollywood, FL — Moe & Blima Family Home",
+      "region": "Family Home • South Florida",
+      "category": "family_home",
+      "lat": 26.0172,
+      "lng": -80.1795,
+      "era": "Present Day",
+      "story": "Where Daniel, Sara, and Ariel are growing up today—building the newest chapter of a 16-generation story spanning four continents.",
+      "person_ids": ["FAM-004", "FAM-005", "FAM-006", "FAM-007", "FAM-008"],
+      "linked_place_key": "hollywood_fl",
+      "photos": []
+    }
+  ]
+}

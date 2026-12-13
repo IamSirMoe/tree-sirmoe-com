@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-13",
+  "subtitle": "Yearly birthday letters, funny quotes by age, voice recordings, and date-locked 'Open When...' envelopes—built as a permanent digital heirloom for Daniel, Sara, and Ariel.",
+  "children": [
+    {
+      "id": "daniel",
+      "person_id": "FAM-006",
+      "name": "Daniel",
+      "full_name": "Daniel Cohen",
+      "hebrew_name": "דניאל",
+      "birth_date": "2012-05-28",
+      "hebrew_birth": "7 Sivan 5772",
+      "accent": "#1c4e5e",
+      "accent_soft": "#e7f0f3",
+      "tagline": "Oldest brother, trailblazer, and future keeper of the family stories.",
+      "milestones": [
+        { "label": "18th Birthday", "date": "2030-05-28" },
+        { "label": "21st Birthday", "date": "2033-05-28" }
+      ]
+    },
+    {
+      "id": "sara",
+      "person_id": "FAM-007",
+      "name": "Sara",
+      "full_name": "Sara Friedman",
+      "hebrew_name": "שרה",
+      "birth_date": "2023-05-20",
+      "hebrew_birth": "29 Iyar 5783",
+      "accent": "#9c5630",
+      "accent_soft": "#f8eee8",
+      "tagline": "Named in a chain of radiant matriarchs across 16 generations.",
+      "milestones": [
+        { "label": "Bat Mitzvah (Age 12)", "date": "2035-05-20" },
+        { "label": "18th Birthday", "date": "2041-05-20" }
+      ]
+    },
+    {
+      "id": "ariel",
+      "person_id": "FAM-008",
+      "name": "Ariel",
+      "full_name": "Ariel Friedman",
+      "hebrew_name": "אריאל",
+      "birth_date": "2025-07-24",
+      "hebrew_birth": "28 Tamuz 5785",
+      "accent": "#2d6a5c",
+      "accent_soft": "#e8f3f0",
+      "tagline": "Lion of Jerusalem—the youngest branch of our four-continent family tree.",
+      "milestones": [
+        { "label": "Bar Mitzvah (Age 13)", "date": "2038-07-24" },
+        { "label": "18th Birthday", "date": "2043-07-24" }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "cap-daniel-heritage-letter",
+      "child_id": "daniel",
+      "kind": "letter",
+      "title": "Why We Built This Archive for You",
+      "age_label": "Age 14",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dear Daniel,\n\nWe built tree.sirmoe.com, this Atlas, and your Time Capsule so that no matter where life takes you, your family's story never disappears inside someone else's app or gets lost in a dusty box.\n\nEvery name on the tree—from Kraków, Łuków, and Hajdúnánás to Jerusalem, Bogotá, Mexico City, Boro Park, and Miami Beach—is part of the chain that led to our table in Hollywood. As you grow into a young man, keep adding your own stories, questions, and adventures here.\n\nAlways proud of you,\nMoe & Blima"
+    },
+    {
+      "id": "cap-daniel-open-18",
+      "child_id": "daniel",
+      "kind": "open_when",
+      "lock_type": "date",
+      "unlock_date": "2030-05-28",
+      "title": "Open on Your 18th Birthday",
+      "prompt_label": "Sealed until May 28, 2030",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Happy 18th Birthday, Daniel!\n\nWelcome to adulthood. When we sealed this card back in 2026, you were 14 and your little sister Sara and baby brother Ariel were just starting out. Whatever you are chasing today—college, travel, building something new—remember two things: stay curious, and never forget that you come from people who crossed oceans and rebuilt worlds with faith, grit, and humor.\n\n(Moe & Blima: click 'Edit / Replace' or update data/capsules.json anytime to expand this 18th-birthday letter with new memories as Daniel grows!)"
+    },
+    {
+      "id": "cap-daniel-open-wedding",
+      "child_id": "daniel",
+      "kind": "open_when",
+      "lock_type": "milestone",
+      "milestone_label": "Your Wedding Day",
+      "title": "Open on Your Wedding Day",
+      "prompt_label": "Open before walking to the Chuppah",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dear Daniel,\n\nToday you are building a home of your own—adding a brand-new branch to a tree that reaches back more than five hundred years. Guard each other's dignity, laugh often, keep Shabbos warm, and never go to sleep without remembering you are on the same team.\n\nMay your home be filled with light, music, and simcha.\nWith all our love,\nMoe & Blima"
+    },
+    {
+      "id": "cap-daniel-quote-1",
+      "child_id": "daniel",
+      "kind": "quote",
+      "title": "Starter Quote Slot — Capture Daniel's Best Lines",
+      "age_label": "Age 14",
+      "date": "2026-12-13",
+      "author": "Recorded by Moe & Blima",
+      "context": "Click '+ Add to Capsule' above to log funny things Daniel says, inside jokes, and memorable moments.",
+      "body": "Add your favorite Daniel quotes here—his funniest comebacks, big questions, and moments you never want to forget."
+    },
+    {
+      "id": "cap-sara-letter-3",
+      "child_id": "sara",
+      "kind": "letter",
+      "title": "To Our Sara — Age 3",
+      "age_label": "Age 3",
+      "date": "2026-05-20",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dearest Sara,\n\nRight now you are three years old, full of curiosity, big expressions, and energy that lights up every room. One day you'll click through this site and discover the ancestors whose courage and love shaped our family across Hungary, Poland, Jerusalem, Mexico City, Brooklyn, and South Florida.\n\nWe are saving your letters, your funniest quotes, and recordings of your voice right here—so you'll always know how deeply loved you were at every single age.\n\nLove forever,\nAbba & Ima (Moe & Blima)"
+    },
+    {
+      "id": "cap-sara-open-bat-mitzvah",
+      "child_id": "sara",
+      "kind": "open_when",
+      "lock_type": "date",
+      "unlock_date": "2035-05-20",
+      "title": "Open on Your Bat Mitzvah",
+      "prompt_label": "Sealed until May 20, 2035",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Mazal Tov, Sara!\n\nTwelve years ago you arrived on 29 Iyar 5783 and changed our world forever. As you step into your Bat Mitzvah year, know that you stand on the shoulders of extraordinary women—from Rebbetzin Feiga Sara and Bubby Suri to Alta Sarah Henya in Jerusalem. May your voice always be strong, kind, and unmistakably yours.\n\nWith endless love,\nMoe & Blima"
+    },
+    {
+      "id": "cap-sara-open-18",
+      "child_id": "sara",
+      "kind": "open_when",
+      "lock_type": "date",
+      "unlock_date": "2041-05-20",
+      "title": "Open on Your 18th Birthday",
+      "prompt_label": "Sealed until May 20, 2041",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Happy 18th Birthday, Sara!\n\nWe wrote this when you were just three years old in Hollywood, Florida. Wherever you are standing today, remember that you never have to shrink yourself to fit in—carry your warmth, your curiosity, and your family's story proudly into every chapter ahead.\n\nAlways in your corner,\nMoe & Blima"
+    },
+    {
+      "id": "cap-sara-open-wedding",
+      "child_id": "sara",
+      "kind": "open_when",
+      "lock_type": "milestone",
+      "milestone_label": "Your Wedding Day",
+      "title": "Open on Your Wedding Day",
+      "prompt_label": "Open under the Chuppah",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dearest Sara,\n\nFrom your first footsteps in Hollywood to this joyful day, watching you grow has been our greatest privilege. May the home you build together overflow with kindness, laughter, Torah, and peace.\n\nAll our love,\nMoe & Blima"
+    },
+    {
+      "id": "cap-sara-quote-1",
+      "child_id": "sara",
+      "kind": "quote",
+      "title": "Starter Quote Slot — Sara's Toddler Wisdom",
+      "age_label": "Age 3",
+      "date": "2026-12-13",
+      "author": "Recorded by Moe & Blima",
+      "context": "Click '+ Add to Capsule' to capture the funny phrases Sara says right now at age 3!",
+      "body": "Record Sara's sweetest mispronunciations, bedtime questions, and laugh-out-loud toddler quotes here."
+    },
+    {
+      "id": "cap-ariel-letter-1",
+      "child_id": "ariel",
+      "kind": "letter",
+      "title": "Welcome to the World, Ariel — Year One",
+      "age_label": "Age 1",
+      "date": "2026-07-24",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dearest Ariel,\n\nYou were born on 28 Tamuz 5785 (July 24, 2025), completing our circle with Daniel and Sara. Right now you are taking your earliest steps and discovering the world one smile at a time.\n\nWe created this permanent digital time capsule while you were still a baby so that every birthday letter, voice note, and milestone card stays safe for you forever—ready whenever you're old enough to read how much joy you brought to our home.\n\nLove always,\nAbba & Ima (Moe & Blima)"
+    },
+    {
+      "id": "cap-ariel-open-bar-mitzvah",
+      "child_id": "ariel",
+      "kind": "open_when",
+      "lock_type": "date",
+      "unlock_date": "2038-07-24",
+      "title": "Open on Your Bar Mitzvah",
+      "prompt_label": "Sealed until July 24, 2038",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Mazal Tov, Ariel!\n\nWhen we sealed this letter, you were just a one-year-old laughing in our living room. Today you stand called to the Torah as a Bar Mitzvah—inheriting 16 generations of rabbis, pioneers, dreamers, and builders. Be brave, be kind, and wear your name with pride.\n\nLove forever,\nMoe & Blima"
+    },
+    {
+      "id": "cap-ariel-open-18",
+      "child_id": "ariel",
+      "kind": "open_when",
+      "lock_type": "date",
+      "unlock_date": "2043-07-24",
+      "title": "Open on Your 18th Birthday",
+      "prompt_label": "Sealed until July 24, 2043",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Happy 18th Birthday, Ariel!\n\nSeventeen years ago we built this family archive and tucked this letter away for your 18th birthday. Look how far you've come—and remember that Daniel, Sara, Ima, and Abba are always your home base no matter where in the world you travel.\n\nWith all our love,\nMoe & Blima"
+    },
+    {
+      "id": "cap-ariel-open-wedding",
+      "child_id": "ariel",
+      "kind": "open_when",
+      "lock_type": "milestone",
+      "milestone_label": "Your Wedding Day",
+      "title": "Open on Your Wedding Day",
+      "prompt_label": "Open on the morning of your Chuppah",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "location": "Hollywood, FL",
+      "body": "Dearest Ariel,\n\nFrom your first baby smiles in Hollywood to standing beneath your Chuppah today—may you and your partner build a home anchored in love, respect, humor, and gratitude for every generation that came before you.\n\nForever proud of you,\nMoe & Blima"
+    },
+    {
+      "id": "cap-ariel-voice-starter",
+      "child_id": "ariel",
+      "kind": "voice",
+      "title": "Record Ariel's First Words & Giggles",
+      "age_label": "Age 1",
+      "date": "2026-12-13",
+      "author": "Moe & Blima",
+      "duration": "Ready to record",
+      "audio_url": "",
+      "transcript": "Use the '+ Add to Capsule' button above to record a voice memo right in your browser (or attach an MP3/M4A file in assets/capsules/) so Ariel can hear your voice—and his own baby laughs—years from now."
+    }
+  ]
+}

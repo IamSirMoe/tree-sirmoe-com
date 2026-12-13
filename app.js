@@ -52,6 +52,8 @@
 
   // Global state
   let DATA = null;
+  let PLACES_STORIES = { place_notes: {}, custom_pins: [] };
+  let CAPSULES_DATA = null;
   let PEOPLE_BY_ID = new Map();
   let SOURCES_BY_ID = new Map();
   let GAPS_BY_ID = new Map();
@@ -59,6 +61,12 @@
   let SAFE_SEARCH_INDEX = new Map();
   let LEAFLET_MAP = null;
   let LEAFLET_TILE = null;
+  let MAP_PLAY_TIMER = null;
+  let MEDIA_RECORDER = null;
+  let REC_CHUNKS = [];
+  let REC_TIMER = null;
+  let REC_SECONDS = 0;
+  let REC_DATA_URL = "";
 
   const QUADRANT_HEX = {
     core: "#8a7033",
@@ -66,6 +74,12 @@
     moe_maternal: "#2b7867",
     blima_paternal: "#365f91",
     blima_maternal: "#9c4063",
+  };
+
+  const CHILD_ID_BY_PERSON = {
+    "FAM-006": "daniel",
+    "FAM-007": "sara",
+    "FAM-008": "ariel",
   };
 
   const state = {
@@ -81,6 +95,13 @@
     dirSort: { col: "gen_order", dir: "desc" },
     mapShowArcs: true,
     mapSelectedPlace: null,
+    mapMode: "all", // "all" | "ancestral" | "blocks" | "travels"
+    mapMaxGenOrder: null, // null = all 16 generations
+    mapPlaying: false,
+    mapPickMode: false,
+    capsuleChild: "all", // "all" | "daniel" | "sara" | "ariel"
+    capsuleKind: "all", // "all" | "letter" | "open_when" | "quote" | "voice"
+    capsuleParentPreview: false,
     archiveMode: "sources", // "sources" | "files"
     archiveFolder: "all",
     archiveType: "all",
@@ -360,7 +381,7 @@
   function updateFilterBar() {
     const showBar = ["tree", "atlas", "directory", "map"].includes(state.view);
     document.getElementById("filterBar").style.display = showBar ? "" : "none";
-    document.getElementById("heroSection").style.display = ["tree", "map"].includes(state.view) ? "none" : "";
+    document.getElementById("heroSection").style.display = ["tree", "map", "capsules"].includes(state.view) ? "none" : "";
 
     // Update active chip styling
     document.querySelectorAll("#quadrantChips .chip").forEach((el) => {
@@ -966,7 +987,55 @@
     });
   }
 
-  // ---------- VIEW 3.5: INTERACTIVE ANCESTRAL MIGRATION MAP ----------
+  function downloadJsonFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function loadLocalArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalArray(key, arr) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch {}
+  }
+
+  function getMergedCustomPins() {
+    const base = Array.isArray(PLACES_STORIES?.custom_pins) ? PLACES_STORIES.custom_pins : [];
+    const local = loadLocalArray("sirmoe_custom_pins_v1").map((p) => ({ ...p, _local: true }));
+    return [...base, ...local];
+  }
+
+  function getMergedCapsuleEntries() {
+    const base = Array.isArray(CAPSULES_DATA?.entries) ? CAPSULES_DATA.entries : [];
+    const local = loadLocalArray("sirmoe_capsule_drafts_v1").map((e) => ({ ...e, _local: true }));
+    return [...local, ...base];
+  }
+
+  function stopMapPlayback() {
+    if (MAP_PLAY_TIMER) {
+      clearInterval(MAP_PLAY_TIMER);
+      MAP_PLAY_TIMER = null;
+    }
+    state.mapPlaying = false;
+  }
+
+  // ---------- VIEW 3.5: WHERE WE LIVED & TRAVELED — GEOGRAPHIC FAMILY ATLAS ----------
   function computeCurvedArc(lat1, lng1, lat2, lng2, steps = 22) {
     const pts = [];
     const midLat = (lat1 + lat2) / 2;
@@ -992,40 +1061,152 @@
     return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
   }
 
+  function openPlacePinModal(prefillLat = null, prefillLng = null) {
+    const form = document.getElementById("placePinForm");
+    if (!form) return;
+    form.reset();
+    if (prefillLat != null && prefillLng != null) {
+      document.getElementById("pfLat").value = Number(prefillLat).toFixed(4);
+      document.getElementById("pfLng").value = Number(prefillLng).toFixed(4);
+    }
+    document.getElementById("placePinModalBackdrop").classList.add("open");
+    document.getElementById("pfLabel")?.focus();
+  }
+
+  function closePlacePinModal() {
+    document.getElementById("placePinModalBackdrop")?.classList.remove("open");
+  }
+
+  function openExternalPhotoLightbox(photoUrl, caption, subLabel) {
+    document.getElementById("lightboxTitle").textContent = caption || "Historical Street / Family Photo";
+    document.getElementById("lightboxSub").textContent = subLabel || "Where We Lived & Traveled Atlas";
+    document.getElementById("lightboxControls").innerHTML = `
+      <a class="btn-subtle" href="${esc(photoUrl)}" target="_blank" rel="noopener noreferrer">Open Original ↗</a>
+      <button type="button" class="icon-btn" id="lbCloseBtn" aria-label="Close">&times;</button>
+    `;
+    document.getElementById("lightboxBody").innerHTML = `
+      <div class="lightbox-img-wrap">
+        <img src="${esc(photoUrl)}" alt="${esc(caption || "Family place photo")}" style="max-width:100%;max-height:74vh;border-radius:8px;" />
+      </div>
+    `;
+    document.getElementById("lightboxFoot").innerHTML = `<span>${esc(caption || "")}</span>`;
+    document.getElementById("lbCloseBtn")?.addEventListener("click", closeLightbox);
+    document.getElementById("lightboxBackdrop").classList.add("open");
+  }
+
   function renderMapView() {
     const main = document.getElementById("mainContent");
     const mig = DATA.migration || { places: [], routes: [] };
     const filteredSet = new Set(getFilteredPeople().map((p) => p.id));
+    const notesMap = PLACES_STORIES?.place_notes || {};
 
-    // Compute visible places respecting active filters & Living Privacy Shield
+    // Generations sorted oldest -> youngest for the 16-generation migration timeline
+    const gensAsc = [...(DATA.generations || [])].sort((a, b) => a.order - b.order);
+    const maxGenIdx =
+      state.mapMaxGenOrder === null
+        ? gensAsc.length - 1
+        : Math.max(
+            0,
+            gensAsc.findIndex((g) => g.order === state.mapMaxGenOrder)
+          );
+    const activeEraGen = state.mapMaxGenOrder === null ? null : gensAsc[maxGenIdx] || null;
+
+    // Build combined visible places (ancestral hubs + childhood blocks + custom travels)
     const placeMap = new Map();
     const visiblePlaces = [];
+
+    // 1. Ancestral & genealogy places from genealogy.json
     for (const pl of mig.places) {
+      const note = notesMap[pl.key] || null;
+      const category = note?.category || (pl.region === "Holocaust Memorial" ? "memorial" : "ancestral_hub");
       const matchedIds = pl.person_ids.filter((id) => {
         if (!filteredSet.has(id)) return false;
         const p = PEOPLE_BY_ID.get(id);
-        if (isRedacted(p)) return false;
+        if (!p || isRedacted(p)) return false;
+        if (state.mapMaxGenOrder !== null && p.gen_order > state.mapMaxGenOrder) return false;
         return true;
       });
       if (!matchedIds.length) continue;
-      // Dominant quadrant for pin color
+
+      if (state.mapMode === "blocks" && !["childhood_block", "family_home"].includes(category)) continue;
+      if (state.mapMode === "travels") continue;
+
       const qCounts = {};
       for (const id of matchedIds) {
         const qk = PEOPLE_BY_ID.get(id).q_key;
         qCounts[qk] = (qCounts[qk] || 0) + 1;
       }
       const topQ = Object.entries(qCounts).sort((a, b) => b[1] - a[1])[0][0];
-      const item = { ...pl, visible_ids: matchedIds, visible_count: matchedIds.length, top_q: topQ };
+      const item = {
+        ...pl,
+        category,
+        era: note?.era || "",
+        headline: note?.headline || "",
+        story: note?.story || "",
+        landmarks: note?.landmarks || [],
+        custom_photos: note?.street_photos || [],
+        visible_ids: matchedIds,
+        visible_count: matchedIds.length,
+        top_q: topQ,
+        is_custom: false,
+      };
       visiblePlaces.push(item);
       placeMap.set(pl.key, item);
     }
-    visiblePlaces.sort((a, b) => b.visible_count - a.visible_count);
 
-    // Filter routes
+    // 2. Curated childhood blocks & custom family travel pins
+    const customPins = getMergedCustomPins();
+    for (const cp of customPins) {
+      const cat = cp.category || "travel";
+      if (state.privacyMode && (cat === "family_home" || cat === "travel")) continue;
+      if (state.mapMode === "ancestral" && cat !== "ancestral_hub") continue;
+      if (state.mapMode === "blocks" && !["childhood_block", "family_home"].includes(cat)) continue;
+      if (state.mapMode === "travels" && cat !== "travel") continue;
+
+      const rawIds = Array.isArray(cp.person_ids) ? cp.person_ids : [];
+      const matchedIds = rawIds.filter((id) => {
+        const p = PEOPLE_BY_ID.get(id);
+        return p && !isRedacted(p);
+      });
+
+      const item = {
+        key: cp.id,
+        label: cp.label,
+        region: cp.region || "Family Pin",
+        lat: Number(cp.lat),
+        lng: Number(cp.lng),
+        category: cat,
+        era: cp.era || "",
+        headline: cp.label,
+        story: cp.story || "",
+        landmarks: cp.landmarks || [],
+        custom_photos: cp.photos || [],
+        linked_place_key: cp.linked_place_key || null,
+        visible_ids: matchedIds,
+        visible_count: matchedIds.length,
+        top_q: "core",
+        is_custom: true,
+        _local: Boolean(cp._local),
+      };
+      if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+        visiblePlaces.push(item);
+        placeMap.set(item.key, item);
+      }
+    }
+
+    visiblePlaces.sort((a, b) => {
+      if (state.mapMode === "blocks" || state.mapMode === "travels") {
+        if (a.is_custom !== b.is_custom) return a.is_custom ? -1 : 1;
+      }
+      return b.visible_count - a.visible_count || a.label.localeCompare(b.label);
+    });
+
+    // Filter migration routes
     const visibleRoutes = (mig.routes || []).filter((r) => {
       if (!placeMap.has(r.from_key) || !placeMap.has(r.to_key)) return false;
       if (state.quadrant !== "all" && r.q_key !== state.quadrant) return false;
       if (state.privacyMode && r.deceased_count === 0) return false;
+      if (state.mapMode === "travels") return false;
       return true;
     });
 
@@ -1034,27 +1215,96 @@
     }
 
     const totalMappedShown = new Set(visiblePlaces.flatMap((pl) => pl.visible_ids)).size;
+    const localPinCount = loadLocalArray("sirmoe_custom_pins_v1").length;
+
+    const categoryBadge = (cat) => {
+      if (cat === "childhood_block") return `<span class="pill gold">Childhood Block</span>`;
+      if (cat === "family_home") return `<span class="pill verified">Family Home</span>`;
+      if (cat === "travel") return `<span class="pill accent">Family Travel</span>`;
+      if (cat === "memorial") return `<span class="pill candidate">Memorial</span>`;
+      return `<span class="pill">Ancestral Hub</span>`;
+    };
 
     main.innerHTML = `
+      <div class="atlas-intro-bar">
+        <div>
+          <div class="atlas-eyebrow">atlas.sirmoe.com • Interactive Geographic Family Atlas</div>
+          <h2 class="atlas-heading">Where We Lived &amp; Traveled — 16 Generations Across 4 Continents</h2>
+        </div>
+        <div class="atlas-intro-actions">
+          <button type="button" class="btn-subtle ${state.mapPickMode ? "active" : ""}" id="mapPickCoordBtn">${state.mapPickMode ? "Click Map to Drop Pin…" : "+ Pick on Map"}</button>
+          <button type="button" class="btn-primary" id="openPlacePinBtn">+ Pin Place / Trip</button>
+          ${localPinCount ? `<button type="button" class="btn-subtle" id="exportPlacesBtn">Export places_stories.json (${localPinCount})</button>` : ""}
+        </div>
+      </div>
+
       <div class="map-shell">
         <div class="map-toolbar">
           <div class="tree-controls-left">
-            <button type="button" class="btn-subtle" data-map-focus="world">World View</button>
-            <button type="button" class="btn-subtle" data-map-focus="europe">Europe &amp; Shtetls</button>
+            <div class="segmented" role="tablist" aria-label="Map layer mode">
+              <button type="button" class="${state.mapMode === "all" ? "active" : ""}" data-map-mode="all">All Places</button>
+              <button type="button" class="${state.mapMode === "ancestral" ? "active" : ""}" data-map-mode="ancestral">Ancestral Roots</button>
+              <button type="button" class="${state.mapMode === "blocks" ? "active" : ""}" data-map-mode="blocks">Childhood Blocks</button>
+              <button type="button" class="${state.mapMode === "travels" ? "active" : ""}" data-map-mode="travels">Family Travels</button>
+            </div>
+            <button type="button" class="btn-subtle" data-map-focus="world">World</button>
+            <button type="button" class="btn-subtle" data-map-focus="europe">Poland &amp; Europe</button>
             <button type="button" class="btn-subtle" data-map-focus="israel">Israel</button>
-            <button type="button" class="btn-subtle" data-map-focus="americas">Americas</button>
+            <button type="button" class="btn-subtle" data-map-focus="nyc">Boro Park / NYC</button>
+            <button type="button" class="btn-subtle" data-map-focus="americas">FL • Bogotá • Mexico</button>
           </div>
           <div class="tree-controls-right">
-            <button type="button" class="btn-subtle ${state.mapShowArcs ? "active" : ""}" id="mapArcsToggle">Migration Arcs: ${state.mapShowArcs ? "On" : "Off"}</button>
-            <span style="font-size:0.8rem;color:var(--ink-muted);"><strong>${visiblePlaces.length}</strong> places • <strong>${totalMappedShown}</strong> people${state.privacyMode ? " (historical only)" : ""}</span>
+            <button type="button" class="btn-subtle ${state.mapShowArcs ? "active" : ""}" id="mapArcsToggle">Arcs: ${state.mapShowArcs ? "On" : "Off"}</button>
+            <span style="font-size:0.8rem;color:var(--ink-muted);"><strong>${visiblePlaces.length}</strong> pins • <strong>${totalMappedShown}</strong> people</span>
           </div>
         </div>
+
+        <div class="map-timeline-bar">
+          <button type="button" class="btn-subtle map-play-btn ${state.mapPlaying ? "active" : ""}" id="mapPlayBtn">
+            ${state.mapPlaying ? "❚❚ Pause Migration" : "▶ Play 16 Generations"}
+          </button>
+          <div class="map-slider-wrap">
+            <input type="range" id="mapGenSlider" min="0" max="${Math.max(0, gensAsc.length - 1)}" value="${maxGenIdx}" aria-label="Scrub migration by generation" />
+            <div class="map-era-readout">
+              ${
+                activeEraGen
+                  ? `<strong>Through ${esc(activeEraGen.gen_code)}</strong> (${esc(activeEraGen.era)}) — ${esc(activeEraGen.short_label)}`
+                  : `<strong>All 16 Generations</strong> (1520s Kraków &amp; Vilna → Present Day South Florida)`
+              }
+            </div>
+          </div>
+          ${
+            state.mapMaxGenOrder !== null
+              ? `<button type="button" class="link-reset" id="mapResetEraBtn">Show All Eras</button>`
+              : ""
+          }
+        </div>
+
         <div class="map-grid">
-          <div id="migrationMapCanvas" class="map-canvas"></div>
+          <div id="migrationMapCanvas" class="map-canvas ${state.mapPickMode ? "pick-cursor" : ""}"></div>
           <aside class="map-sidebar" id="mapSidebar"></aside>
         </div>
       </div>
     `;
+
+    const getLinkedPhotosForPlace = (pl) => {
+      const idSet = new Set(pl.visible_ids || []);
+      // If a childhood block links to a parent city (e.g. Boro Park -> brooklyn), also include relevant archival photos
+      if (pl.linked_place_key && placeMap.has(pl.linked_place_key)) {
+        for (const id of placeMap.get(pl.linked_place_key).visible_ids || []) {
+          if (idSet.size < 40) idSet.add(id);
+        }
+      }
+      const archival = [];
+      for (const f of DATA.archive_files || []) {
+        if (f.asset_type !== "image" || !f.thumb_path) continue;
+        const pIds = f.person_ids || [];
+        const hasMatch = pIds.some((id) => idSet.has(id) && !isRedacted(PEOPLE_BY_ID.get(id)));
+        if (hasMatch) archival.push(f);
+        if (archival.length >= 12) break;
+      }
+      return archival;
+    };
 
     const renderSidebar = () => {
       const sb = document.getElementById("mapSidebar");
@@ -1066,61 +1316,201 @@
           .filter(Boolean)
           .sort((a, b) => a.gen_order - b.gen_order || a.full_name.localeCompare(b.full_name));
 
+        const linkedArchival = getLinkedPhotosForPlace(pl);
+        const customPhotos = Array.isArray(pl.custom_photos) ? pl.custom_photos : [];
+
+        // Migration connections for this place
+        const incoming = visibleRoutes.filter((r) => r.to_key === pl.key && placeMap.has(r.from_key)).slice(0, 6);
+        const outgoing = visibleRoutes.filter((r) => r.from_key === pl.key && placeMap.has(r.to_key)).slice(0, 6);
+
         sb.innerHTML = `
           <div class="map-sidebar-head">
-            <button type="button" class="link-reset" id="mapBackToPlaces" style="margin-bottom:6px;display:inline-block;">← All ${visiblePlaces.length} Places</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <button type="button" class="link-reset" id="mapBackToPlaces">← All ${visiblePlaces.length} Pins</button>
+              <button type="button" class="link-reset" id="mapCopyPlaceLink">Copy Link</button>
+            </div>
+            <div class="tag-row" style="margin-bottom:6px;">
+              ${categoryBadge(pl.category)}
+              ${pl.era ? `<span class="pill">${esc(pl.era)}</span>` : ""}
+              ${pl._local ? `<span class="pill gold">Saved Locally</span>` : ""}
+            </div>
             <h3 class="map-sidebar-title">${esc(pl.label)}</h3>
-            <div class="map-sidebar-sub">${esc(pl.region)} • ${peopleHere.length} family member${peopleHere.length === 1 ? "" : "s"}</div>
+            <div class="map-sidebar-sub">${esc(pl.region)}${peopleHere.length ? ` • ${peopleHere.length} family member${peopleHere.length === 1 ? "" : "s"}` : ""}</div>
           </div>
           <div class="map-sidebar-list">
-            ${peopleHere
-              .map((p) => {
-                const q = getQ(p.q_key);
-                return `<button type="button" class="map-person-btn" data-open-person="${esc(p.id)}">
-                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-                    <span style="font-weight:600;font-size:0.86rem;">${esc(p.full_name)}</span>
-                    <span class="mono" style="color:var(--ink-muted);">${esc(p.gen)}</span>
-                  </div>
-                  <div style="font-size:0.76rem;color:var(--ink-secondary);">
-                    <span class="q-dot" style="background:${q.color};margin-right:5px;"></span>${esc(p.relationship || q.short)} ${lifespanLabel(p) ? `• ${esc(lifespanLabel(p))}` : ""}
-                  </div>
-                </button>`;
-              })
-              .join("")}
+            ${
+              pl.story
+                ? `<div class="place-story-card">
+                    ${pl.headline && pl.headline !== pl.label ? `<div class="place-story-head">${esc(pl.headline)}</div>` : ""}
+                    <p>${esc(pl.story)}</p>
+                    ${
+                      pl.landmarks && pl.landmarks.length
+                        ? `<div class="tag-row" style="margin-top:8px;">${pl.landmarks.map((l) => `<span class="pill">${esc(l)}</span>`).join("")}</div>`
+                        : ""
+                    }
+                  </div>`
+                : ""
+            }
+
+            ${
+              linkedArchival.length || customPhotos.length
+                ? `<div class="place-section-block">
+                    <div class="place-section-label">Historical &amp; Archival Photos (${linkedArchival.length + customPhotos.length})</div>
+                    <div class="place-photo-strip">
+                      ${customPhotos
+                        .map(
+                          (ph, idx) => `<button type="button" class="place-photo-thumb" data-custom-photo="${esc(typeof ph === "string" ? ph : ph.url)}" data-custom-cap="${esc(typeof ph === "string" ? pl.label : ph.caption || pl.label)}" title="View street photo ${idx + 1}">
+                            <img src="${esc(typeof ph === "string" ? ph : ph.url)}" alt="${esc(pl.label)}" loading="lazy" />
+                          </button>`
+                        )
+                        .join("")}
+                      ${linkedArchival
+                        .map(
+                          (f) => `<button type="button" class="place-photo-thumb" data-open-file="${esc(f.drive_id)}" title="${esc(f.name)}">
+                            <img src="${esc(f.thumb_path)}" alt="${esc(f.name)}" loading="lazy" />
+                          </button>`
+                        )
+                        .join("")}
+                    </div>
+                  </div>`
+                : ""
+            }
+
+            ${
+              incoming.length || outgoing.length
+                ? `<div class="place-section-block">
+                    <div class="place-section-label">Migration Pathways</div>
+                    <div class="place-routes-list">
+                      ${incoming
+                        .map((r) => {
+                          const srcPl = placeMap.get(r.from_key);
+                          return `<button type="button" class="route-pill" data-jump-place="${esc(r.from_key)}">← From ${esc(srcPl.label)} (${r.count})</button>`;
+                        })
+                        .join("")}
+                      ${outgoing
+                        .map((r) => {
+                          const dstPl = placeMap.get(r.to_key);
+                          return `<button type="button" class="route-pill" data-jump-place="${esc(r.to_key)}">→ To ${esc(dstPl.label)} (${r.count})</button>`;
+                        })
+                        .join("")}
+                    </div>
+                  </div>`
+                : ""
+            }
+
+            ${
+              peopleHere.length
+                ? `<div class="place-section-label" style="margin-top:4px;">Ancestors &amp; Family Connected Here</div>
+                   ${peopleHere
+                     .map((p) => {
+                       const q = getQ(p.q_key);
+                       return `<button type="button" class="map-person-btn" data-open-person="${esc(p.id)}">
+                         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                           <span style="font-weight:600;font-size:0.86rem;">${esc(p.full_name)}</span>
+                           <span class="mono" style="color:var(--ink-muted);">${esc(p.gen)}</span>
+                         </div>
+                         <div style="font-size:0.76rem;color:var(--ink-secondary);">
+                           <span class="q-dot" style="background:${q.color};margin-right:5px;"></span>${esc(p.relationship || q.short)} ${lifespanLabel(p) ? `• ${esc(lifespanLabel(p))}` : ""}
+                         </div>
+                       </button>`;
+                     })
+                     .join("")}`
+                : `<div class="place-empty-note">No individual tree members linked yet — use "Share Street Photo / Memory" below to tag relatives or stories here.</div>`
+            }
+
+            <div style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-subtle" id="mapShareMemoryBtn" style="flex:1;justify-content:center;">+ Share Street Photo / Memory</button>
+              ${pl._local ? `<button type="button" class="btn-subtle" id="mapDeleteLocalPinBtn">Remove</button>` : ""}
+            </div>
           </div>
         `;
+
         document.getElementById("mapBackToPlaces")?.addEventListener("click", () => {
           state.mapSelectedPlace = null;
+          history.replaceState(null, "", "#map");
           renderSidebar();
+        });
+        document.getElementById("mapCopyPlaceLink")?.addEventListener("click", () => {
+          const url = `${window.location.origin}${window.location.pathname}#map/${pl.key}`;
+          navigator.clipboard?.writeText(url).then(
+            () => showToast(`Copied map link for ${pl.label}`),
+            () => showToast(url)
+          );
+        });
+        document.getElementById("mapShareMemoryBtn")?.addEventListener("click", () => {
+          openStoryModal(null);
+          document.getElementById("sfType").value = "Photo or Archival Document";
+          document.getElementById("sfBody").value = `Place: ${pl.label} (${pl.region})\n\n`;
+        });
+        document.getElementById("mapDeleteLocalPinBtn")?.addEventListener("click", () => {
+          const next = loadLocalArray("sirmoe_custom_pins_v1").filter((x) => x.id !== pl.key);
+          saveLocalArray("sirmoe_custom_pins_v1", next);
+          state.mapSelectedPlace = null;
+          showToast("Removed local pin");
+          renderMapView();
+        });
+        sb.querySelectorAll("[data-jump-place]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetKey = btn.dataset.jumpPlace;
+            const target = placeMap.get(targetKey);
+            if (!target) return;
+            state.mapSelectedPlace = targetKey;
+            history.replaceState(null, "", `#map/${targetKey}`);
+            if (LEAFLET_MAP) LEAFLET_MAP.flyTo([target.lat, target.lng], 7, { duration: 0.7 });
+            renderSidebar();
+          });
+        });
+        sb.querySelectorAll("[data-custom-photo]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openExternalPhotoLightbox(btn.dataset.customPhoto, btn.dataset.customCap, pl.region);
+          });
         });
       } else {
         sb.innerHTML = `
           <div class="map-sidebar-head">
-            <h3 class="map-sidebar-title">Ancestral Hubs &amp; Cities</h3>
-            <div class="map-sidebar-sub">Click any city to zoom &amp; view everyone connected there</div>
+            <h3 class="map-sidebar-title">Places We Lived &amp; Traveled</h3>
+            <div class="map-sidebar-sub">Click any pin or city to view stories, historical photos &amp; ancestors</div>
           </div>
           <div class="map-sidebar-list">
-            ${visiblePlaces
-              .map((pl) => {
-                const col = QUADRANT_HEX[pl.top_q] || "#1c4e5e";
-                return `<button type="button" class="place-row-btn" data-select-place="${esc(pl.key)}">
-                  <div>
-                    <div class="place-row-name"><span class="q-dot" style="background:${col};margin-right:6px;"></span>${esc(pl.label)}</div>
-                    <div class="place-row-reg">${esc(pl.region)}</div>
-                  </div>
-                  <span class="pill accent">${pl.visible_count}</span>
-                </button>`;
-              })
-              .join("")}
+            ${
+              visiblePlaces.length
+                ? visiblePlaces
+                    .map((pl) => {
+                      const col =
+                        pl.category === "travel"
+                          ? "#1c4e5e"
+                          : pl.category === "childhood_block" || pl.category === "family_home"
+                            ? "#8a6d3b"
+                            : QUADRANT_HEX[pl.top_q] || "#1c4e5e";
+                      const tagText =
+                        pl.category === "travel"
+                          ? "Trip"
+                          : pl.category === "childhood_block"
+                            ? "Block"
+                            : pl.category === "family_home"
+                              ? "Home"
+                              : String(pl.visible_count);
+                      return `<button type="button" class="place-row-btn" data-select-place="${esc(pl.key)}">
+                        <div>
+                          <div class="place-row-name"><span class="q-dot" style="background:${col};margin-right:6px;"></span>${esc(pl.label)}</div>
+                          <div class="place-row-reg">${esc(pl.region)}${pl.era ? ` • ${esc(pl.era)}` : ""}</div>
+                        </div>
+                        <span class="pill ${pl.is_custom ? "gold" : "accent"}">${esc(tagText)}</span>
+                      </button>`;
+                    })
+                    .join("")
+                : `<div class="place-empty-note" style="padding:18px;">No pins in this category yet. Click <strong>+ Pin Place / Trip</strong> above to add your first family vacation, childhood block, or travel memory!</div>`
+            }
           </div>
         `;
         sb.querySelectorAll("[data-select-place]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const pk = btn.dataset.selectPlace;
             state.mapSelectedPlace = pk;
+            history.replaceState(null, "", `#map/${pk}`);
             const pl = placeMap.get(pk);
             if (pl && LEAFLET_MAP) {
-              LEAFLET_MAP.flyTo([pl.lat, pl.lng], 7, { duration: 0.7 });
+              LEAFLET_MAP.flyTo([pl.lat, pl.lng], pl.is_custom ? 11 : 7, { duration: 0.7 });
             }
             renderSidebar();
           });
@@ -1139,87 +1529,650 @@
 
     if (typeof window.L === "undefined") {
       document.getElementById("migrationMapCanvas").innerHTML =
-        `<div class="empty-state" style="margin:24px;"><h3>Map tiles unavailable offline</h3><p>Use the city directory on the right to browse all ${visiblePlaces.length} ancestral places.</p></div>`;
-      return;
-    }
+        `<div class="empty-state" style="margin:24px;"><h3>Map tiles unavailable offline</h3><p>Use the place directory on the right to browse all ${visiblePlaces.length} places.</p></div>`;
+    } else {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const selectedObj = state.mapSelectedPlace ? placeMap.get(state.mapSelectedPlace) : null;
+      const initialCenter = selectedObj ? [selectedObj.lat, selectedObj.lng] : [34, -18];
+      const initialZoom = selectedObj ? (selectedObj.is_custom ? 11 : 6.5) : 2.6;
 
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    LEAFLET_MAP = window.L.map("migrationMapCanvas", {
-      center: [34, -18],
-      zoom: 2.6,
-      minZoom: 2,
-      maxZoom: 12,
-      worldCopyJump: true,
-    });
+      LEAFLET_MAP = window.L.map("migrationMapCanvas", {
+        center: initialCenter,
+        zoom: initialZoom,
+        minZoom: 2,
+        maxZoom: 15,
+        worldCopyJump: true,
+      });
 
-    LEAFLET_TILE = window.L.tileLayer(getLeafletTileUrl(), {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 18,
-    }).addTo(LEAFLET_MAP);
+      LEAFLET_TILE = window.L.tileLayer(getLeafletTileUrl(), {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 18,
+      }).addTo(LEAFLET_MAP);
 
-    // Draw migration arcs
-    if (state.mapShowArcs) {
-      for (const r of visibleRoutes.slice(0, 120)) {
-        const a = placeMap.get(r.from_key);
-        const b = placeMap.get(r.to_key);
-        if (!a || !b) continue;
-        const pts = computeCurvedArc(a.lat, a.lng, b.lat, b.lng);
-        const col = QUADRANT_HEX[r.q_key] || "#1c4e5e";
-        const weight = Math.min(4.2, 1.2 + Math.log2(r.count + 1) * 0.8);
-        window.L.polyline(pts, {
-          color: col,
-          weight,
-          opacity: 0.42,
-          dashArray: r.count === 1 ? "4 5" : null,
-        })
-          .bindTooltip(
-            `<strong>${esc(a.label)} → ${esc(b.label)}</strong><br/>${r.count} family link${r.count > 1 ? "s" : ""}${r.examples.length ? `<br/><span style="opacity:.8">${esc(r.examples.slice(0, 2).join(", "))}</span>` : ""}`,
-            { sticky: true }
-          )
-          .addTo(LEAFLET_MAP);
+      // Click map to pick coordinates when pick mode is enabled
+      LEAFLET_MAP.on("click", (ev) => {
+        if (!state.mapPickMode) return;
+        state.mapPickMode = false;
+        const pickBtn = document.getElementById("mapPickCoordBtn");
+        if (pickBtn) {
+          pickBtn.classList.remove("active");
+          pickBtn.textContent = "+ Pick on Map";
+        }
+        document.getElementById("migrationMapCanvas")?.classList.remove("pick-cursor");
+        openPlacePinModal(ev.latlng.lat, ev.latlng.lng);
+      });
+
+      // Draw migration arcs
+      if (state.mapShowArcs) {
+        for (const r of visibleRoutes.slice(0, 140)) {
+          const a = placeMap.get(r.from_key);
+          const b = placeMap.get(r.to_key);
+          if (!a || !b) continue;
+          const pts = computeCurvedArc(a.lat, a.lng, b.lat, b.lng);
+          const col = QUADRANT_HEX[r.q_key] || "#1c4e5e";
+          const weight = Math.min(4.2, 1.2 + Math.log2(r.count + 1) * 0.8);
+          window.L.polyline(pts, {
+            color: col,
+            weight,
+            opacity: 0.44,
+            dashArray: r.count === 1 ? "4 5" : null,
+          })
+            .bindTooltip(
+              `<strong>${esc(a.label)} → ${esc(b.label)}</strong><br/>${r.count} family link${r.count > 1 ? "s" : ""}${r.examples.length ? `<br/><span style="opacity:.8">${esc(r.examples.slice(0, 2).join(", "))}</span>` : ""}`,
+              { sticky: true }
+            )
+            .addTo(LEAFLET_MAP);
+        }
+      }
+
+      // Draw proportional city & custom childhood/travel markers
+      for (const pl of visiblePlaces) {
+        const isSpecial = pl.is_custom || pl.category === "childhood_block" || pl.category === "family_home" || pl.category === "travel";
+        const col =
+          pl.category === "travel"
+            ? "#1c4e5e"
+            : pl.is_custom
+              ? "#8a6d3b"
+              : QUADRANT_HEX[pl.top_q] || "#1c4e5e";
+        const radius = pl.is_custom ? 8 : Math.min(18, 5 + Math.sqrt(pl.visible_count) * 1.9);
+        const marker = window.L.circleMarker([pl.lat, pl.lng], {
+          radius,
+          fillColor: col,
+          color: isSpecial ? "#f5efe2" : isDark ? "#141311" : "#ffffff",
+          weight: isSpecial ? 2.6 : 1.8,
+          opacity: 1,
+          fillOpacity: pl.is_custom ? 0.94 : 0.84,
+        }).addTo(LEAFLET_MAP);
+
+        const tipSub = pl.is_custom
+          ? pl.era || pl.region
+          : `${pl.visible_count} ${pl.visible_count === 1 ? "person" : "people"}`;
+        marker.bindTooltip(`<strong>${esc(pl.label)}</strong> • ${esc(tipSub)}`, {
+          direction: "top",
+          offset: [0, -radius],
+        });
+
+        marker.on("click", () => {
+          state.mapSelectedPlace = pl.key;
+          history.replaceState(null, "", `#map/${pl.key}`);
+          renderSidebar();
+        });
       }
     }
 
-    // Draw proportional city markers
-    for (const pl of visiblePlaces) {
-      const col = QUADRANT_HEX[pl.top_q] || "#1c4e5e";
-      const radius = Math.min(18, 5 + Math.sqrt(pl.visible_count) * 1.9);
-      const marker = window.L.circleMarker([pl.lat, pl.lng], {
-        radius,
-        fillColor: col,
-        color: isDark ? "#141311" : "#ffffff",
-        weight: 1.8,
-        opacity: 1,
-        fillOpacity: 0.85,
-      }).addTo(LEAFLET_MAP);
-
-      marker.bindTooltip(`<strong>${esc(pl.label)}</strong> • ${pl.visible_count} ${pl.visible_count === 1 ? "person" : "people"}`, {
-        direction: "top",
-        offset: [0, -radius],
-      });
-
-      marker.on("click", () => {
-        state.mapSelectedPlace = pl.key;
-        renderSidebar();
-      });
-    }
-
-    // Bind toolbar camera presets & arc toggle
+    // Bind toolbar controls
     const presets = {
       world: [[32, -18], 2.5],
-      europe: [[49.5, 22.5], 5],
+      europe: [[49.5, 22.5], 5.2],
       israel: [[32.0, 35.1], 8],
-      americas: [[27, -84], 3.5],
+      nyc: [[40.67, -73.96], 11.2],
+      americas: [[23, -84], 3.7],
     };
     main.querySelectorAll("[data-map-focus]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const [coords, z] = presets[btn.dataset.mapFocus];
-        LEAFLET_MAP.flyTo(coords, z, { duration: 0.65 });
+        if (LEAFLET_MAP) LEAFLET_MAP.flyTo(coords, z, { duration: 0.65 });
+      });
+    });
+    main.querySelectorAll("[data-map-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopMapPlayback();
+        state.mapMode = btn.dataset.mapMode;
+        state.mapSelectedPlace = null;
+        renderMapView();
       });
     });
     document.getElementById("mapArcsToggle")?.addEventListener("click", () => {
       state.mapShowArcs = !state.mapShowArcs;
       renderMapView();
+    });
+    document.getElementById("openPlacePinBtn")?.addEventListener("click", () => openPlacePinModal());
+    document.getElementById("mapPickCoordBtn")?.addEventListener("click", () => {
+      state.mapPickMode = !state.mapPickMode;
+      const pickBtn = document.getElementById("mapPickCoordBtn");
+      if (pickBtn) {
+        pickBtn.classList.toggle("active", state.mapPickMode);
+        pickBtn.textContent = state.mapPickMode ? "Click Map to Drop Pin…" : "+ Pick on Map";
+      }
+      document.getElementById("migrationMapCanvas")?.classList.toggle("pick-cursor", state.mapPickMode);
+      if (state.mapPickMode) showToast("Click anywhere on the map to drop a family pin");
+    });
+    document.getElementById("exportPlacesBtn")?.addEventListener("click", () => {
+      const merged = {
+        ...(PLACES_STORIES || { version: 1, place_notes: {} }),
+        updated_at: new Date().toISOString().slice(0, 10),
+        custom_pins: getMergedCustomPins().map(({ _local, ...rest }) => rest),
+      };
+      downloadJsonFile("places_stories.json", merged);
+      showToast("Downloaded places_stories.json — replace data/places_stories.json & push to keep permanently");
+    });
+
+    // 16-Generation timeline scrubber & playback
+    document.getElementById("mapGenSlider")?.addEventListener("input", (e) => {
+      stopMapPlayback();
+      const idx = Number(e.target.value);
+      state.mapMaxGenOrder = idx >= gensAsc.length - 1 ? null : gensAsc[idx].order;
+      renderMapView();
+    });
+    document.getElementById("mapResetEraBtn")?.addEventListener("click", () => {
+      stopMapPlayback();
+      state.mapMaxGenOrder = null;
+      renderMapView();
+    });
+    document.getElementById("mapPlayBtn")?.addEventListener("click", () => {
+      if (state.mapPlaying) {
+        stopMapPlayback();
+        renderMapView();
+        return;
+      }
+      state.mapPlaying = true;
+      let stepIdx = state.mapMaxGenOrder === null ? 0 : Math.min(gensAsc.length - 1, maxGenIdx);
+      if (stepIdx >= gensAsc.length - 1) stepIdx = 0;
+      state.mapMaxGenOrder = gensAsc[stepIdx].order;
+      renderMapView();
+      MAP_PLAY_TIMER = setInterval(() => {
+        stepIdx += 1;
+        if (stepIdx >= gensAsc.length) {
+          stopMapPlayback();
+          state.mapMaxGenOrder = null;
+          renderMapView();
+          return;
+        }
+        state.mapMaxGenOrder = gensAsc[stepIdx].order;
+        renderMapView();
+      }, 1350);
+    });
+  }
+
+  // ---------- VIEW 3.6: DIGITAL TIME CAPSULES & "OPEN WHEN..." LETTERS ----------
+  function computeExactAge(isoBirth) {
+    if (!isoBirth) return "";
+    const parts = isoBirth.split("-").map(Number);
+    if (parts.length !== 3) return "";
+    const b = new Date(parts[0], parts[1] - 1, parts[2]);
+    const now = new Date();
+    let years = now.getFullYear() - b.getFullYear();
+    let months = now.getMonth() - b.getMonth();
+    if (now.getDate() < b.getDate()) months -= 1;
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    const yLbl = years === 1 ? "yr" : "yrs";
+    const mLbl = months === 1 ? "mo" : "mos";
+    if (years <= 0) return `${Math.max(0, months)} ${mLbl} old`;
+    return months > 0 ? `${years} ${yLbl}, ${months} ${mLbl}` : `${years} ${yLbl} old`;
+  }
+
+  function computeCountdown(isoDate) {
+    if (!isoDate) return { unlocked: false, label: "Milestone Locked" };
+    const parts = isoDate.split("-").map(Number);
+    const target = new Date(parts[0], parts[1] - 1, parts[2]);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (today >= target) return { unlocked: true, label: `Unlocked on ${formatReadableDate(isoDate)}` };
+
+    let years = target.getFullYear() - today.getFullYear();
+    let months = target.getMonth() - today.getMonth();
+    let days = target.getDate() - today.getDate();
+    if (days < 0) {
+      months -= 1;
+      const prevMonthDays = new Date(target.getFullYear(), target.getMonth(), 0).getDate();
+      days += prevMonthDays;
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    const segs = [];
+    if (years > 0) segs.push(`${years}y`);
+    if (months > 0) segs.push(`${months}m`);
+    if (days > 0 || segs.length === 0) segs.push(`${days}d`);
+    return { unlocked: false, label: `Unlocks in ${segs.join(" ")} (${formatReadableDate(isoDate)})` };
+  }
+
+  function formatReadableDate(isoDate) {
+    if (!isoDate) return "";
+    const parts = isoDate.split("-").map(Number);
+    if (parts.length !== 3) return isoDate;
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function openCapsuleReader(entry, child) {
+    const titleEl = document.getElementById("lightboxTitle");
+    const subEl = document.getElementById("lightboxSub");
+    const ctrls = document.getElementById("lightboxControls");
+    const body = document.getElementById("lightboxBody");
+    const foot = document.getElementById("lightboxFoot");
+
+    titleEl.textContent = entry.title || "Time Capsule Letter";
+    subEl.textContent = `For ${child ? child.name : entry.child_id} • ${entry.author || "Moe & Blima"}${entry.date ? ` • ${formatReadableDate(entry.date)}` : ""}`;
+    ctrls.innerHTML = `<button type="button" class="icon-btn" id="lbCloseBtn" aria-label="Close">&times;</button>`;
+
+    const paragraphs = String(entry.body || entry.transcript || "")
+      .split(/\n{2,}/)
+      .map((para) => `<p>${esc(para).replace(/\n/g, "<br/>")}</p>`)
+      .join("");
+
+    body.innerHTML = `
+      <div class="capsule-letter-paper">
+        <div class="capsule-letter-stamp">
+          <span>For <strong>${esc(child ? child.full_name : entry.child_id)}</strong>${child?.hebrew_name ? ` <span class="hebrew">${esc(child.hebrew_name)}</span>` : ""}</span>
+          <span>${esc(entry.age_label || entry.prompt_label || formatReadableDate(entry.date))}</span>
+        </div>
+        <h2 class="capsule-letter-title">${esc(entry.title)}</h2>
+        ${entry.audio_url ? `<audio controls src="${esc(entry.audio_url)}" style="width:100%;margin:12px 0 18px;"></audio>` : ""}
+        <div class="capsule-letter-body">${paragraphs}</div>
+        <div class="capsule-letter-sig">— ${esc(entry.author || "Moe & Blima")}${entry.location ? `, ${esc(entry.location)}` : ""}</div>
+      </div>
+    `;
+    foot.innerHTML = `<span>Permanent Digital Heirloom • capsules.sirmoe.com</span><span>${entry.date ? `Sealed ${esc(formatReadableDate(entry.date))}` : ""}</span>`;
+    document.getElementById("lbCloseBtn")?.addEventListener("click", closeLightbox);
+    document.getElementById("lightboxBackdrop").classList.add("open");
+  }
+
+  function openCapsuleModal(defaultChild = null, defaultKind = "letter") {
+    const form = document.getElementById("capsuleForm");
+    if (!form) return;
+    form.reset();
+    REC_DATA_URL = "";
+    const preview = document.getElementById("cfAudioPreview");
+    if (preview) {
+      preview.hidden = true;
+      preview.src = "";
+    }
+    const timer = document.getElementById("cfRecTimer");
+    if (timer) timer.textContent = "00:00";
+
+    if (defaultChild && defaultChild !== "all") {
+      document.getElementById("cfChild").value = defaultChild;
+    } else if (state.capsuleChild !== "all") {
+      document.getElementById("cfChild").value = state.capsuleChild;
+    }
+    document.getElementById("cfKind").value = defaultKind;
+    syncCapsuleFormFields();
+    document.getElementById("capsuleModalBackdrop").classList.add("open");
+    document.getElementById("cfTitle")?.focus();
+  }
+
+  function closeCapsuleModal() {
+    if (MEDIA_RECORDER && MEDIA_RECORDER.state === "recording") {
+      try {
+        MEDIA_RECORDER.stop();
+      } catch {}
+    }
+    if (REC_TIMER) {
+      clearInterval(REC_TIMER);
+      REC_TIMER = null;
+    }
+    document.getElementById("capsuleModalBackdrop")?.classList.remove("open");
+  }
+
+  function syncCapsuleFormFields() {
+    const kind = document.getElementById("cfKind")?.value || "letter";
+    const isDateLock = kind === "open_when_date";
+    const isMilestone = kind === "open_when_milestone";
+    const isQuote = kind === "quote";
+    const isVoice = kind === "voice";
+
+    document.getElementById("cfUnlockRow").hidden = !(isDateLock || isMilestone);
+    document.getElementById("cfUnlockDateWrap").hidden = !isDateLock;
+    document.getElementById("cfMilestoneWrap").hidden = !isMilestone;
+    document.getElementById("cfUnlockDate").required = isDateLock;
+    document.getElementById("cfMilestone").required = isMilestone;
+    document.getElementById("cfAgeWrap").hidden = isDateLock || isMilestone;
+    document.getElementById("cfContextWrap").hidden = !isQuote;
+    document.getElementById("cfVoiceWrap").hidden = !isVoice;
+
+    const label = document.getElementById("cfBodyLabel");
+    if (label) {
+      if (isQuote) label.textContent = "Exact Quote *";
+      else if (isVoice) label.textContent = "Voice Note Description / Transcript *";
+      else if (isDateLock || isMilestone) label.textContent = "Sealed Letter Message *";
+      else label.textContent = "Birthday Letter *";
+    }
+  }
+
+  function renderCapsulesView() {
+    const main = document.getElementById("mainContent");
+
+    // Respect Living-Person Privacy Shield
+    if (state.privacyMode) {
+      main.innerHTML = `
+        <div class="capsule-privacy-gate">
+          <div class="capsule-seal-icon" aria-hidden="true">🛡️</div>
+          <h2>Time Capsules Protected by Privacy Shield</h2>
+          <p>Daniel, Sara, and Ariel's personal birthday letters, quotes, voice recordings, and future-dated "Open When..." envelopes are hidden whenever Privacy Shield (<code>?privacy=1</code>) is turned on for external sharing.</p>
+          <button type="button" class="btn-primary" id="capsulesDisablePrivacyBtn">Turn Off Privacy Shield (Family View)</button>
+        </div>
+      `;
+      document.getElementById("capsulesDisablePrivacyBtn")?.addEventListener("click", () => {
+        setPrivacyMode(false, true);
+        showToast("Privacy Shield off — Time Capsules unlocked for family view");
+      });
+      return;
+    }
+
+    const cap = CAPSULES_DATA || { children: [], entries: [], subtitle: "" };
+    const children = cap.children || [];
+    const childById = new Map(children.map((c) => [c.id, c]));
+    const allEntries = getMergedCapsuleEntries();
+    const localCount = loadLocalArray("sirmoe_capsule_drafts_v1").length;
+
+    const activeEntries = allEntries.filter((e) => {
+      if (state.capsuleChild !== "all" && e.child_id !== state.capsuleChild) return false;
+      if (state.capsuleKind !== "all" && e.kind !== state.capsuleKind) return false;
+      return true;
+    });
+
+    const kindCounts = {
+      all: allEntries.filter((e) => state.capsuleChild === "all" || e.child_id === state.capsuleChild).length,
+      letter: 0,
+      open_when: 0,
+      quote: 0,
+      voice: 0,
+    };
+    for (const e of allEntries) {
+      if (state.capsuleChild !== "all" && e.child_id !== state.capsuleChild) continue;
+      if (kindCounts[e.kind] !== undefined) kindCounts[e.kind] += 1;
+    }
+
+    const activeChildObj = state.capsuleChild !== "all" ? childById.get(state.capsuleChild) : null;
+
+    const childCardsHtml = children
+      .map((ch) => {
+        const chEntries = allEntries.filter((e) => e.child_id === ch.id);
+        const sealedCnt = chEntries.filter((e) => e.kind === "open_when").length;
+        const nextMilestone = (ch.milestones || []).find((m) => !computeCountdown(m.date).unlocked) || ch.milestones?.[0];
+        const nextCd = nextMilestone ? computeCountdown(nextMilestone.date) : null;
+        const isSelected = state.capsuleChild === ch.id;
+
+        return `
+          <article class="child-capsule-card ${isSelected ? "active" : ""}" style="--child-accent:${esc(ch.accent)};--child-soft:${esc(ch.accent_soft)};">
+            <div class="child-card-top">
+              <div>
+                <div class="child-name-row">
+                  <h3>${esc(ch.name)}</h3>
+                  <span class="hebrew child-hebrew">${esc(ch.hebrew_name)}</span>
+                </div>
+                <div class="child-age-line">${esc(computeExactAge(ch.birth_date))} • Born ${esc(formatReadableDate(ch.birth_date))} (${esc(ch.hebrew_birth)})</div>
+              </div>
+              <span class="pill" style="background:var(--child-soft);color:var(--child-accent);">${chEntries.length} items</span>
+            </div>
+            <p class="child-tagline">${esc(ch.tagline)}</p>
+            ${
+              nextMilestone && nextCd
+                ? `<div class="child-milestone-pill">⏳ <strong>${esc(nextMilestone.label)}:</strong> ${esc(nextCd.label)}</div>`
+                : ""
+            }
+            <div class="child-card-actions">
+              <button type="button" class="${isSelected ? "btn-primary" : "btn-subtle"}" data-select-child="${esc(ch.id)}">
+                ${isSelected ? `Viewing ${esc(ch.name)}'s Vault` : `Open ${esc(ch.name)}'s Capsule`}
+              </button>
+              <button type="button" class="btn-subtle" data-open-person="${esc(ch.person_id)}">Tree Profile</button>
+              <button type="button" class="btn-subtle" data-copy-child-link="${esc(ch.id)}" title="Copy direct link to ${esc(ch.name)}'s capsule">Link</button>
+            </div>
+            <div class="child-card-meta">
+              <span>${sealedCnt} Sealed "Open When..."</span>
+              <span>${ch.id}.sirmoe.com</span>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    const renderEntryCard = (entry) => {
+      const ch = childById.get(entry.child_id);
+      const accent = ch?.accent || "var(--accent)";
+      const soft = ch?.accent_soft || "var(--accent-soft)";
+
+      if (entry.kind === "open_when") {
+        const isDateLock = entry.lock_type === "date";
+        const cd = isDateLock ? computeCountdown(entry.unlock_date) : { unlocked: false, label: entry.milestone_label || "Milestone Locked" };
+        const canOpen = cd.unlocked || state.capsuleParentPreview;
+
+        return `
+          <article class="capsule-card capsule-envelope ${canOpen ? "unlocked" : "sealed"}" style="--card-accent:${esc(accent)};--card-soft:${esc(soft)};">
+            <div class="envelope-flap" aria-hidden="true"></div>
+            <div class="capsule-card-head">
+              <div class="tag-row">
+                <span class="pill" style="background:var(--card-soft);color:var(--card-accent);">${esc(ch ? ch.name : entry.child_id)}</span>
+                <span class="pill ${canOpen ? "verified" : "gold"}">${canOpen ? (cd.unlocked ? "Unlocked" : "Parent Preview") : "Sealed Envelope"}</span>
+                ${entry._local ? `<span class="pill">Local Draft</span>` : ""}
+              </div>
+              <span class="wax-seal" aria-hidden="true">${canOpen ? "✉" : "🔒"}</span>
+            </div>
+            <h3 class="capsule-card-title">${esc(entry.title)}</h3>
+            <div class="capsule-countdown">${isDateLock ? `⏳ ${esc(cd.label)}` : `✦ Milestone: ${esc(entry.milestone_label || entry.prompt_label)}`}</div>
+            ${
+              canOpen
+                ? `<p class="capsule-excerpt">${esc(String(entry.body || "").slice(0, 175))}${String(entry.body || "").length > 175 ? "…" : ""}</p>`
+                : `<p class="capsule-sealed-note">Sealed by ${esc(entry.author || "Moe & Blima")} on ${esc(formatReadableDate(entry.date))}. Waiting for the right moment to open.</p>`
+            }
+            <div class="capsule-card-foot">
+              ${
+                canOpen
+                  ? `<button type="button" class="btn-primary" data-read-capsule="${esc(entry.id)}">Read Sealed Letter</button>`
+                  : `<button type="button" class="btn-subtle" data-parent-unlock="${esc(entry.id)}">Parent Preview Unlock</button>`
+              }
+              ${entry._local ? `<button type="button" class="link-reset" data-del-capsule="${esc(entry.id)}">Remove</button>` : `<span class="mono" style="color:var(--ink-muted);">${esc(entry.author || "Moe & Blima")}</span>`}
+            </div>
+          </article>
+        `;
+      }
+
+      if (entry.kind === "quote") {
+        return `
+          <article class="capsule-card capsule-quote-card" style="--card-accent:${esc(accent)};--card-soft:${esc(soft)};">
+            <div class="capsule-card-head">
+              <div class="tag-row">
+                <span class="pill" style="background:var(--card-soft);color:var(--card-accent);">${esc(ch ? ch.name : entry.child_id)}</span>
+                ${entry.age_label ? `<span class="pill gold">${esc(entry.age_label)}</span>` : ""}
+                <span class="pill">Quote</span>
+                ${entry._local ? `<span class="pill">Local Draft</span>` : ""}
+              </div>
+              <span class="mono" style="color:var(--ink-muted);">${esc(formatReadableDate(entry.date))}</span>
+            </div>
+            <blockquote class="capsule-quote-text">“${esc(entry.body)}”</blockquote>
+            ${entry.context ? `<div class="capsule-quote-ctx">${esc(entry.context)}</div>` : ""}
+            <div class="capsule-card-foot">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">${esc(entry.author || "Moe & Blima")}</span>
+              ${entry._local ? `<button type="button" class="link-reset" data-del-capsule="${esc(entry.id)}">Remove</button>` : ""}
+            </div>
+          </article>
+        `;
+      }
+
+      if (entry.kind === "voice") {
+        return `
+          <article class="capsule-card capsule-voice-card" style="--card-accent:${esc(accent)};--card-soft:${esc(soft)};">
+            <div class="capsule-card-head">
+              <div class="tag-row">
+                <span class="pill" style="background:var(--card-soft);color:var(--card-accent);">${esc(ch ? ch.name : entry.child_id)}</span>
+                ${entry.age_label ? `<span class="pill gold">${esc(entry.age_label)}</span>` : ""}
+                <span class="pill accent">Voice Memo</span>
+                ${entry._local ? `<span class="pill">Local Draft</span>` : ""}
+              </div>
+              <span class="mono" style="color:var(--ink-muted);">${esc(entry.duration || formatReadableDate(entry.date))}</span>
+            </div>
+            <h3 class="capsule-card-title">${esc(entry.title)}</h3>
+            ${
+              entry.audio_url
+                ? `<audio controls src="${esc(entry.audio_url)}" class="capsule-audio-player"></audio>`
+                : `<div class="capsule-audio-empty">
+                    <span>🎙️ No audio attached yet</span>
+                    <button type="button" class="btn-subtle" data-quick-record="${esc(entry.child_id)}">Record Voice Memo Now</button>
+                  </div>`
+            }
+            ${entry.transcript ? `<p class="capsule-excerpt">${esc(entry.transcript)}</p>` : ""}
+            <div class="capsule-card-foot">
+              <span style="font-size:0.78rem;color:var(--ink-muted);">${esc(entry.author || "Moe & Blima")} • ${esc(formatReadableDate(entry.date))}</span>
+              ${entry._local ? `<button type="button" class="link-reset" data-del-capsule="${esc(entry.id)}">Remove</button>` : ""}
+            </div>
+          </article>
+        `;
+      }
+
+      // Default: Yearly Birthday Letter
+      return `
+        <article class="capsule-card capsule-letter-card" style="--card-accent:${esc(accent)};--card-soft:${esc(soft)};">
+          <div class="capsule-card-head">
+            <div class="tag-row">
+              <span class="pill" style="background:var(--card-soft);color:var(--card-accent);">${esc(ch ? ch.name : entry.child_id)}</span>
+              ${entry.age_label ? `<span class="pill gold">${esc(entry.age_label)}</span>` : ""}
+              <span class="pill">Birthday Letter</span>
+              ${entry._local ? `<span class="pill">Local Draft</span>` : ""}
+            </div>
+            <span class="mono" style="color:var(--ink-muted);">${esc(formatReadableDate(entry.date))}</span>
+          </div>
+          <h3 class="capsule-card-title">${esc(entry.title)}</h3>
+          <p class="capsule-excerpt">${esc(String(entry.body || "").slice(0, 210))}${String(entry.body || "").length > 210 ? "…" : ""}</p>
+          <div class="capsule-card-foot">
+            <button type="button" class="btn-subtle" data-read-capsule="${esc(entry.id)}">Read Full Letter →</button>
+            ${entry._local ? `<button type="button" class="link-reset" data-del-capsule="${esc(entry.id)}">Remove</button>` : `<span style="font-size:0.78rem;color:var(--ink-muted);">${esc(entry.author || "Moe & Blima")}</span>`}
+          </div>
+        </article>
+      `;
+    };
+
+    main.innerHTML = `
+      <section class="capsules-hero">
+        <div class="capsules-hero-left">
+          <div class="atlas-eyebrow">capsules.sirmoe.com • Permanent Digital Heirlooms</div>
+          <h1 class="capsules-hero-title">${activeChildObj ? `${esc(activeChildObj.name)}'s Time Capsule` : "Digital Time Capsules & “Open When…” Letters"}</h1>
+          <p class="capsules-hero-sub">${esc(cap.subtitle || "Yearly birthday letters, funny quotes by age, voice recordings, and date-locked milestone envelopes built for Daniel, Sara, and Ariel.")}</p>
+        </div>
+        <div class="capsules-hero-actions">
+          <button type="button" class="btn-primary" id="openCapsuleModalBtn">+ Add to Capsule</button>
+          <button type="button" class="btn-subtle" id="exportCapsulesBtn">Export capsules.json${localCount ? ` (${localCount} new)` : ""}</button>
+        </div>
+      </section>
+
+      <div class="children-grid">${childCardsHtml}</div>
+
+      <div class="capsules-toolbar">
+        <div class="chip-group">
+          <button type="button" class="chip ${state.capsuleChild === "all" ? "active" : ""}" data-select-child="all">All Three Kids</button>
+          <button type="button" class="chip ${state.capsuleKind === "all" ? "active" : ""}" data-cap-kind="all">All (${kindCounts.all})</button>
+          <button type="button" class="chip ${state.capsuleKind === "letter" ? "active" : ""}" data-cap-kind="letter">Birthday Letters (${kindCounts.letter})</button>
+          <button type="button" class="chip ${state.capsuleKind === "open_when" ? "active" : ""}" data-cap-kind="open_when">Open When… (${kindCounts.open_when})</button>
+          <button type="button" class="chip ${state.capsuleKind === "quote" ? "active" : ""}" data-cap-kind="quote">Quotes by Age (${kindCounts.quote})</button>
+          <button type="button" class="chip ${state.capsuleKind === "voice" ? "active" : ""}" data-cap-kind="voice">Voice Notes (${kindCounts.voice})</button>
+        </div>
+        <div class="capsules-toolbar-right">
+          <button type="button" class="btn-subtle ${state.capsuleParentPreview ? "active" : ""}" id="toggleParentPreviewBtn">
+            ${state.capsuleParentPreview ? "🔓 Parent Preview: On" : "🔒 Parent Preview: Off"}
+          </button>
+        </div>
+      </div>
+
+      ${
+        activeEntries.length
+          ? `<div class="capsules-grid">${activeEntries.map(renderEntryCard).join("")}</div>`
+          : `<div class="empty-state">
+              <h3>No entries in this section yet</h3>
+              <p>Click <strong>+ Add to Capsule</strong> above to write a letter, seal an "Open When..." envelope, capture a quote, or record a voice note.</p>
+            </div>`
+      }
+    `;
+
+    // Bind Capsule view interactions
+    document.getElementById("openCapsuleModalBtn")?.addEventListener("click", () => {
+      openCapsuleModal(state.capsuleChild, state.capsuleKind === "quote" ? "quote" : state.capsuleKind === "voice" ? "voice" : "letter");
+    });
+
+    document.getElementById("exportCapsulesBtn")?.addEventListener("click", () => {
+      const merged = {
+        ...(CAPSULES_DATA || { version: 1, children: [] }),
+        updated_at: new Date().toISOString().slice(0, 10),
+        entries: getMergedCapsuleEntries().map(({ _local, ...rest }) => rest),
+      };
+      downloadJsonFile("capsules.json", merged);
+      showToast("Downloaded capsules.json — replace data/capsules.json & push to archive permanently");
+    });
+
+    document.getElementById("toggleParentPreviewBtn")?.addEventListener("click", () => {
+      state.capsuleParentPreview = !state.capsuleParentPreview;
+      showToast(state.capsuleParentPreview ? "Parent Preview enabled — sealed envelopes can now be read" : "Parent Preview off — future envelopes sealed");
+      renderCapsulesView();
+    });
+
+    main.querySelectorAll("[data-select-child]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.selectChild;
+        state.capsuleChild = cid;
+        history.replaceState(null, "", cid === "all" ? "#capsules" : `#capsules/${cid}`);
+        renderCapsulesView();
+      });
+    });
+
+    main.querySelectorAll("[data-cap-kind]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.capsuleKind = btn.dataset.capKind;
+        renderCapsulesView();
+      });
+    });
+
+    main.querySelectorAll("[data-copy-child-link]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.copyChildLink;
+        const url = `${window.location.origin}${window.location.pathname}#capsules/${cid}`;
+        navigator.clipboard?.writeText(url).then(
+          () => showToast(`Copied ${cid}'s Time Capsule link`),
+          () => showToast(url)
+        );
+      });
+    });
+
+    main.querySelectorAll("[data-read-capsule]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const entry = allEntries.find((e) => e.id === btn.dataset.readCapsule);
+        if (entry) openCapsuleReader(entry, childById.get(entry.child_id));
+      });
+    });
+
+    main.querySelectorAll("[data-parent-unlock]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.capsuleParentPreview = true;
+        const entry = allEntries.find((e) => e.id === btn.dataset.parentUnlock);
+        showToast("Parent Preview enabled");
+        renderCapsulesView();
+        if (entry) openCapsuleReader(entry, childById.get(entry.child_id));
+      });
+    });
+
+    main.querySelectorAll("[data-quick-record]").forEach((btn) => {
+      btn.addEventListener("click", () => openCapsuleModal(btn.dataset.quickRecord, "voice"));
+    });
+
+    main.querySelectorAll("[data-del-capsule]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = loadLocalArray("sirmoe_capsule_drafts_v1").filter((x) => x.id !== btn.dataset.delCapsule);
+        saveLocalArray("sirmoe_capsule_drafts_v1", next);
+        showToast("Removed local capsule draft");
+        renderCapsulesView();
+      });
     });
   }
 
@@ -1516,9 +2469,16 @@
     document.getElementById("dossierName").textContent = p.full_name;
     document.getElementById("dossierHebrew").textContent = p.hebrew_name || "";
 
+    const childCapsuleId = CHILD_ID_BY_PERSON[personId] || null;
+    const mappedPlace = !redacted
+      ? (DATA.migration?.places || []).find((pl) => (pl.person_ids || []).includes(personId))
+      : null;
+
     document.getElementById("dossierActions").innerHTML = `
       <button type="button" class="btn-primary" id="dossierTraceBtn">Trace in Tree</button>
-      <button type="button" class="btn-subtle" id="dossierAtlasBtn">Locate in Atlas</button>
+      ${childCapsuleId && !redacted ? `<button type="button" class="btn-primary" id="dossierCapsuleBtn">Open Time Capsule</button>` : ""}
+      ${mappedPlace ? `<button type="button" class="btn-subtle" id="dossierMapBtn">View on Map</button>` : ""}
+      <button type="button" class="btn-subtle" id="dossierAtlasBtn">Locate in People</button>
       <button type="button" class="btn-subtle" id="dossierStoryBtn">Share Story / Fix Info</button>
       <button type="button" class="btn-subtle" id="dossierCopyLinkBtn">Copy Link</button>
     `;
@@ -1709,6 +2669,25 @@
       closeDossier(false);
       switchView("tree");
       setTimeout(() => focusTreeOnNode(personId, 0.92), 30);
+    });
+
+    document.getElementById("dossierCapsuleBtn")?.addEventListener("click", () => {
+      if (!childCapsuleId) return;
+      state.capsuleChild = childCapsuleId;
+      state.capsuleKind = "all";
+      closeDossier(false);
+      switchView("capsules", false);
+      history.replaceState(null, "", `#capsules/${childCapsuleId}`);
+    });
+
+    document.getElementById("dossierMapBtn")?.addEventListener("click", () => {
+      if (!mappedPlace) return;
+      state.mapMode = "all";
+      state.mapMaxGenOrder = null;
+      state.mapSelectedPlace = mappedPlace.key;
+      closeDossier(false);
+      switchView("map", false);
+      history.replaceState(null, "", `#map/${mappedPlace.key}`);
     });
 
     document.getElementById("dossierAtlasBtn").addEventListener("click", () => {
@@ -2011,9 +2990,10 @@
   }
 
   // ---------- VIEW ROUTING & EVENTS ----------
-  const VALID_VIEWS = ["tree", "atlas", "directory", "map", "archive", "chronicles", "memorials"];
+  const VALID_VIEWS = ["tree", "atlas", "directory", "map", "capsules", "archive", "chronicles", "memorials"];
 
   function switchView(nextView, pushHash = true) {
+    if (state.view === "map" && nextView !== "map") stopMapPlayback();
     state.view = nextView;
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === nextView));
     if (pushHash && !state.activePersonId) {
@@ -2029,6 +3009,7 @@
     else if (state.view === "atlas") renderAtlasView();
     else if (state.view === "directory") renderDirectoryView();
     else if (state.view === "map") renderMapView();
+    else if (state.view === "capsules") renderCapsulesView();
     else if (state.view === "archive") renderArchiveView();
     else if (state.view === "chronicles") renderChroniclesView();
     else if (state.view === "memorials") renderMemorialsView();
@@ -2067,6 +3048,124 @@
     } catch {}
   }
 
+  function saveCapsuleFromForm(alsoExport = false) {
+    const form = document.getElementById("capsuleForm");
+    if (!form || !form.reportValidity()) return;
+
+    const child_id = document.getElementById("cfChild").value;
+    const rawKind = document.getElementById("cfKind").value;
+    const title = document.getElementById("cfTitle").value.trim();
+    const age_label = document.getElementById("cfAge").value.trim();
+    const author = document.getElementById("cfAuthor").value.trim() || "Moe & Blima";
+    const body = document.getElementById("cfBody").value.trim();
+    const context = document.getElementById("cfContext").value.trim();
+    const location = document.getElementById("cfLocation").value.trim() || "Hollywood, FL";
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const entry = {
+      id: `cap-local-${Date.now()}`,
+      child_id,
+      kind: rawKind.startsWith("open_when") ? "open_when" : rawKind,
+      title,
+      date: todayIso,
+      author,
+      location,
+    };
+
+    if (rawKind === "open_when_date") {
+      entry.lock_type = "date";
+      entry.unlock_date = document.getElementById("cfUnlockDate").value;
+      entry.prompt_label = `Sealed until ${formatReadableDate(entry.unlock_date)}`;
+      entry.body = body;
+    } else if (rawKind === "open_when_milestone") {
+      entry.lock_type = "milestone";
+      entry.milestone_label = document.getElementById("cfMilestone").value.trim() || "Future Milestone";
+      entry.prompt_label = `Open on ${entry.milestone_label}`;
+      entry.body = body;
+    } else if (rawKind === "quote") {
+      entry.age_label = age_label;
+      entry.context = context;
+      entry.body = body;
+    } else if (rawKind === "voice") {
+      entry.age_label = age_label;
+      entry.audio_url = document.getElementById("cfAudioUrl").value.trim() || REC_DATA_URL || "";
+      entry.duration = REC_SECONDS > 0 ? `${Math.floor(REC_SECONDS / 60)}:${String(REC_SECONDS % 60).padStart(2, "0")}` : "Audio note";
+      entry.transcript = body;
+    } else {
+      entry.age_label = age_label;
+      entry.body = body;
+    }
+
+    const drafts = loadLocalArray("sirmoe_capsule_drafts_v1");
+    drafts.unshift(entry);
+    saveLocalArray("sirmoe_capsule_drafts_v1", drafts);
+    closeCapsuleModal();
+
+    if (alsoExport) {
+      const merged = {
+        ...(CAPSULES_DATA || { version: 1, children: [] }),
+        updated_at: todayIso,
+        entries: getMergedCapsuleEntries().map(({ _local, ...rest }) => rest),
+      };
+      downloadJsonFile("capsules.json", merged);
+      showToast("Saved & downloaded capsules.json!");
+    } else {
+      showToast(`Sealed "${title}" into ${child_id}'s Time Capsule!`);
+    }
+    if (state.view === "capsules") renderCapsulesView();
+  }
+
+  function savePlacePinFromForm(alsoExport = false) {
+    const form = document.getElementById("placePinForm");
+    if (!form || !form.reportValidity()) return;
+
+    const label = document.getElementById("pfLabel").value.trim();
+    const category = document.getElementById("pfCategory").value;
+    const region = document.getElementById("pfRegion").value.trim();
+    const era = document.getElementById("pfEra").value.trim();
+    const lat = parseFloat(document.getElementById("pfLat").value);
+    const lng = parseFloat(document.getElementById("pfLng").value);
+    const story = document.getElementById("pfStory").value.trim();
+    const photoUrl = document.getElementById("pfPhotoUrl").value.trim();
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      showToast("Please enter valid latitude and longitude coordinates.");
+      return;
+    }
+
+    const pin = {
+      id: `pin-local-${Date.now()}`,
+      label,
+      region,
+      category,
+      lat,
+      lng,
+      era,
+      story,
+      person_ids: [],
+      photos: photoUrl ? [{ url: photoUrl, caption: label }] : [],
+    };
+
+    const localPins = loadLocalArray("sirmoe_custom_pins_v1");
+    localPins.push(pin);
+    saveLocalArray("sirmoe_custom_pins_v1", localPins);
+    state.mapSelectedPlace = pin.id;
+    closePlacePinModal();
+
+    if (alsoExport) {
+      const merged = {
+        ...(PLACES_STORIES || { version: 1, place_notes: {} }),
+        updated_at: new Date().toISOString().slice(0, 10),
+        custom_pins: getMergedCustomPins().map(({ _local, ...rest }) => rest),
+      };
+      downloadJsonFile("places_stories.json", merged);
+      showToast("Pin added & places_stories.json downloaded!");
+    } else {
+      showToast(`Pinned "${label}" to the Family Atlas!`);
+    }
+    if (state.view === "map") renderMapView();
+  }
+
   function bindGlobalEvents() {
     // Nav tabs
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -2100,6 +3199,84 @@
     document.getElementById("storyModalBackdrop").addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeStoryModal();
     });
+
+    // Time Capsule composer modal + Voice Recorder
+    document.getElementById("capsuleModalCloseBtn")?.addEventListener("click", closeCapsuleModal);
+    document.getElementById("capsuleModalBackdrop")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeCapsuleModal();
+    });
+    document.getElementById("cfKind")?.addEventListener("change", syncCapsuleFormFields);
+    document.getElementById("capsuleForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveCapsuleFromForm(false);
+    });
+    document.getElementById("cfExportAfterBtn")?.addEventListener("click", () => saveCapsuleFromForm(true));
+
+    document.getElementById("cfRecordBtn")?.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("Voice recording is not supported in this browser — paste an audio file path instead.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        REC_CHUNKS = [];
+        REC_SECONDS = 0;
+        REC_DATA_URL = "";
+        MEDIA_RECORDER = new MediaRecorder(stream);
+        MEDIA_RECORDER.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) REC_CHUNKS.push(ev.data);
+        };
+        MEDIA_RECORDER.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(REC_CHUNKS, { type: MEDIA_RECORDER.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            REC_DATA_URL = reader.result || "";
+            const preview = document.getElementById("cfAudioPreview");
+            if (preview && REC_DATA_URL) {
+              preview.src = REC_DATA_URL;
+              preview.hidden = false;
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+        MEDIA_RECORDER.start();
+        document.getElementById("cfRecordBtn").disabled = true;
+        document.getElementById("cfStopRecBtn").disabled = false;
+        const timerEl = document.getElementById("cfRecTimer");
+        REC_TIMER = setInterval(() => {
+          REC_SECONDS += 1;
+          if (timerEl) timerEl.textContent = `${String(Math.floor(REC_SECONDS / 60)).padStart(2, "0")}:${String(REC_SECONDS % 60).padStart(2, "0")}`;
+        }, 1000);
+        showToast("Recording voice memo…");
+      } catch {
+        showToast("Microphone permission denied — you can still link an MP3/M4A file in assets/capsules/.");
+      }
+    });
+
+    document.getElementById("cfStopRecBtn")?.addEventListener("click", () => {
+      if (MEDIA_RECORDER && MEDIA_RECORDER.state === "recording") {
+        MEDIA_RECORDER.stop();
+      }
+      if (REC_TIMER) {
+        clearInterval(REC_TIMER);
+        REC_TIMER = null;
+      }
+      document.getElementById("cfRecordBtn").disabled = false;
+      document.getElementById("cfStopRecBtn").disabled = true;
+      showToast("Voice memo captured! Preview it below before saving.");
+    });
+
+    // Place / Travel Pin modal controls
+    document.getElementById("placePinModalCloseBtn")?.addEventListener("click", closePlacePinModal);
+    document.getElementById("placePinModalBackdrop")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closePlacePinModal();
+    });
+    document.getElementById("placePinForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      savePlacePinFromForm(false);
+    });
+    document.getElementById("pfExportAfterBtn")?.addEventListener("click", () => savePlacePinFromForm(true));
 
     document.getElementById("storySubmitForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2248,7 +3425,9 @@
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (document.getElementById("storyModalBackdrop").classList.contains("open")) closeStoryModal();
+        if (document.getElementById("capsuleModalBackdrop")?.classList.contains("open")) closeCapsuleModal();
+        else if (document.getElementById("placePinModalBackdrop")?.classList.contains("open")) closePlacePinModal();
+        else if (document.getElementById("storyModalBackdrop").classList.contains("open")) closeStoryModal();
         else if (document.getElementById("lightboxBackdrop").classList.contains("open")) closeLightbox();
         else if (document.getElementById("dossierBackdrop").classList.contains("open")) closeDossier(true);
         else document.getElementById("searchDropdown").classList.remove("open");
@@ -2262,17 +3441,59 @@
     window.addEventListener("hashchange", handleHashRoute);
   }
 
-  function handleHashRoute() {
-    const h = window.location.hash.replace(/^#/, "");
+  function applyRouteString(rawHash) {
+    const h = (rawHash || "").replace(/^#/, "");
+    if (!h) return false;
     if (h === "privacy=on") {
       setPrivacyMode(true, true);
-      return;
+      return true;
     }
     if (h.startsWith("person/")) {
       const pid = h.slice("person/".length);
       if (PEOPLE_BY_ID.has(pid)) openDossier(pid, false);
-    } else if (VALID_VIEWS.includes(h)) {
-      if (state.view !== h) switchView(h, false);
+      return true;
+    }
+    if (h === "places") {
+      switchView("map", false);
+      return true;
+    }
+    if (h.startsWith("map/")) {
+      state.mapSelectedPlace = h.slice("map/".length);
+      switchView("map", false);
+      return true;
+    }
+    if (h.startsWith("capsules/")) {
+      const cid = h.slice("capsules/".length).toLowerCase();
+      state.capsuleChild = ["daniel", "sara", "ariel"].includes(cid) ? cid : "all";
+      switchView("capsules", false);
+      return true;
+    }
+    if (VALID_VIEWS.includes(h)) {
+      if (h === "capsules") state.capsuleChild = "all";
+      switchView(h, false);
+      return true;
+    }
+    return false;
+  }
+
+  function handleHashRoute() {
+    applyRouteString(window.location.hash);
+  }
+
+  function detectSubdomainDefault() {
+    const host = (window.location.hostname || "").toLowerCase();
+    const brandSub = document.querySelector(".brand-sub");
+    if (host.startsWith("atlas.")) {
+      state.view = "map";
+      if (brandSub) brandSub.textContent = "atlas.sirmoe.com";
+    } else if (host.startsWith("capsules.")) {
+      state.view = "capsules";
+      if (brandSub) brandSub.textContent = "capsules.sirmoe.com";
+    } else if (host.startsWith("daniel.") || host.startsWith("sara.") || host.startsWith("ariel.")) {
+      const childKey = host.split(".")[0];
+      state.view = "capsules";
+      state.capsuleChild = childKey;
+      if (brandSub) brandSub.textContent = `${childKey}.sirmoe.com`;
     }
   }
 
@@ -2295,22 +3516,38 @@
       } catch {}
     }
 
+    detectSubdomainDefault();
     bindGlobalEvents();
 
     try {
-      const res = await fetch("assets/data/genealogy.json", { cache: "no-cache" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      DATA = await res.json();
+      const [genRes, placesRes, capRes] = await Promise.all([
+        fetch("assets/data/genealogy.json", { cache: "no-cache" }),
+        fetch("data/places_stories.json", { cache: "no-cache" }).catch(() => null),
+        fetch("data/capsules.json", { cache: "no-cache" }).catch(() => null),
+      ]);
+      if (!genRes.ok) throw new Error(`HTTP ${genRes.status}`);
+      DATA = await genRes.json();
+      if (placesRes && placesRes.ok) {
+        try {
+          PLACES_STORIES = await placesRes.json();
+        } catch {}
+      }
+      if (capRes && capRes.ok) {
+        try {
+          CAPSULES_DATA = await capRes.json();
+        } catch {}
+      }
+
       buildIndexes();
       renderChrome();
 
-      if (VALID_VIEWS.includes(hashRaw)) {
-        state.view = hashRaw;
-      }
-      switchView(state.view, false);
-      if (hashRaw.startsWith("person/")) {
-        const pid = hashRaw.slice("person/".length);
-        if (PEOPLE_BY_ID.has(pid)) openDossier(pid, false);
+      if (!applyRouteString(hashRaw)) {
+        switchView(state.view, false);
+      } else if (hashRaw.startsWith("person/")) {
+        // Ensure background view is also rendered behind dossier drawer
+        const prevPerson = state.activePersonId;
+        switchView(state.view, false);
+        if (prevPerson) openDossier(prevPerson, false);
       }
     } catch (err) {
       console.error(err);

@@ -1681,12 +1681,586 @@ input, select { font: inherit; color: inherit; }
 
 
 /* Single-row crisp header sizing on desktop & archival OSM map tint */
-.header-inner { gap: 12px; }
-.global-search-wrap { flex: 1 1 200px; max-width: 300px; }
-.nav-btn { padding: 7px 9px; font-size: 0.83rem; }
+.header-inner { gap: 10px; }
+.global-search-wrap { flex: 1 1 180px; max-width: 270px; }
+.nav-btn { padding: 7px 8px; font-size: 0.82rem; }
 .leaflet-tile-pane {
   filter: saturate(0.72) contrast(0.96) sepia(0.08);
 }
 html[data-theme="dark"] .leaflet-tile-pane {
   filter: invert(92%) hue-rotate(185deg) saturate(0.55) brightness(0.88) contrast(0.95);
 }
+
+/* ==========================================================================
+   Phase 3: Where We Lived & Traveled Atlas + Digital Time Capsules
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+.segmented button {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+}
+.segmented button:hover {
+  color: var(--ink);
+  background: var(--bg-subtle);
+}
+.segmented button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.atlas-intro-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.atlas-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.atlas-heading {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--ink);
+}
+.atlas-intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 16-Generation Migration Timeline Scrubber */
+.map-timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.map-play-btn {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.map-play-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.map-slider-wrap {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.map-slider-wrap input[type="range"] {
+  flex: 1 1 180px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.map-era-readout {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.map-canvas.pick-cursor {
+  cursor: crosshair !important;
+}
+
+/* Rich Place Dossier Sidebar */
+.place-story-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+.place-story-card p {
+  margin: 0;
+}
+.place-story-head {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.place-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.place-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.place-photo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.place-photo-thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  padding: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.place-photo-thumb:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.place-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.place-routes-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.route-pill {
+  font-size: 0.76rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-secondary);
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+.route-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.place-empty-note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- Digital Time Capsules & "Open When..." Letters ---------- */
+.capsules-hero {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--bg-subtle) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.capsules-hero-left {
+  max-width: 720px;
+}
+.capsules-hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 2px 0 8px;
+  color: var(--ink);
+}
+.capsules-hero-sub {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.capsules-hero-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.children-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .children-grid { grid-template-columns: 1fr; }
+}
+
+.child-capsule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  position: relative;
+}
+.child-capsule-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.child-capsule-card.active {
+  border-color: var(--child-accent, var(--accent));
+  background: color-mix(in srgb, var(--child-soft, var(--accent-soft)) 42%, var(--surface));
+  box-shadow: var(--shadow-md);
+}
+.child-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.child-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.child-name-row h3 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ink);
+}
+.child-hebrew {
+  font-size: 1.05rem;
+  color: var(--ink-secondary);
+}
+.child-age-line {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.child-tagline {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+.child-milestone-pill {
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+.child-card-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.child-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+
+.capsules-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.capsules-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.capsules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .capsules-grid { grid-template-columns: 1fr; }
+}
+
+.capsule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.capsule-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.capsule-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.capsule-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ink);
+}
+.capsule-excerpt {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+.capsule-card-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Sealed "Open When..." Envelopes */
+.capsule-envelope {
+  background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--bg) 100%);
+}
+.capsule-envelope.sealed {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--card-accent, var(--accent)), var(--gold));
+  opacity: 0.72;
+}
+.wax-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.capsule-countdown {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.capsule-sealed-note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+/* Quotes by Age Card */
+.capsule-quote-card {
+  background: linear-gradient(160deg, var(--surface) 0%, var(--bg-subtle) 100%);
+}
+.capsule-quote-text {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.capsule-quote-ctx {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Voice Recording Cards & Composer Recorder */
+.capsule-audio-player {
+  width: 100%;
+  height: 38px;
+}
+.capsule-audio-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+.voice-recorder-box {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.voice-rec-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.voice-rec-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Capsule Letter Stationery Reader inside Lightbox */
+.capsule-letter-paper {
+  max-width: 680px;
+  margin: 8px auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 32px 36px;
+  box-shadow: var(--shadow-md);
+}
+@media (max-width: 640px) {
+  .capsule-letter-paper { padding: 20px 18px; }
+}
+.capsule-letter-stamp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.capsule-letter-title {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+.capsule-letter-body {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.capsule-letter-body p {
+  margin: 0 0 14px;
+}
+.capsule-letter-sig {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--ink-secondary);
+}
+
+/* Privacy Shield Gate for Capsules */
+.capsule-privacy-gate {
+  max-width: 580px;
+  margin: 36px auto;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 38px 28px;
+  box-shadow: var(--shadow-sm);
+}
+.capsule-seal-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+.capsule-privacy-gate h2 {
+  font-family: var(--font-serif);
+  margin: 0 0 10px;
+}
+.capsule-privacy-gate p {
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
