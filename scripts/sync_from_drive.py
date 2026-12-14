@@ -642,7 +642,7 @@ def main():
     # 3a. Yahrzeits
     yahrzeits = []
     yahrzeit_by_person = {}
-    for r in sheets.get("Yahrzeits (Unified)", [])[4:]:
+    for r in sheets.get("Yahrzeits (Unified)", []):
         yid = r.get("A", "")
         if not yid.startswith("YHR-"):
             continue
@@ -668,7 +668,7 @@ def main():
     sources = []
     sources_by_id = {}
     referenced_drive_ids = set()
-    for r in sheets.get("Primary Sources", [])[4:]:
+    for r in sheets.get("Primary Sources", []):
         sid = r.get("A", "")
         if not sid.startswith("SRC-"):
             continue
@@ -697,7 +697,7 @@ def main():
 
     # 3c. Ruled-Out Records
     ruled_out = []
-    for r in sheets.get("Ruled-Out Records", [])[4:]:
+    for r in sheets.get("Ruled-Out Records", []):
         eid = r.get("A", "")
         if not eid.startswith("EX-"):
             continue
@@ -716,7 +716,7 @@ def main():
     # 3d. Open Research Gaps
     gaps = []
     gaps_by_person = {}
-    for r in sheets.get("Open Research Gaps", [])[4:]:
+    for r in sheets.get("Open Research Gaps", []):
         gid = r.get("A", "")
         if not gid.startswith("GAP-"):
             continue

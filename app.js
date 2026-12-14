@@ -339,11 +339,11 @@
     document.getElementById("cnt-docs").textContent = m.sources_count;
 
     document.getElementById("heroStats").innerHTML = `
-      <div class="stat-pill"><span class="stat-num">${m.total_people}</span><span class="stat-label">People</span></div>
+      <div class="stat-pill" title="${m.confirmed_count} confirmed / primary verified • ${m.candidate_count} candidates"><span class="stat-num">${m.total_people}</span><span class="stat-label">People (${m.confirmed_count} ver.)</span></div>
       <div class="stat-pill"><span class="stat-num">${m.generations_count}</span><span class="stat-label">Generations</span></div>
-      <div class="stat-pill"><span class="stat-num">${m.mapped_places_count || 0}</span><span class="stat-label">Places Mapped</span></div>
+      <div class="stat-pill"><span class="stat-num">${m.yahrzeits_count}</span><span class="stat-label">Yahrzeits</span></div>
       <div class="stat-pill"><span class="stat-num">${m.sources_count}</span><span class="stat-label">Primary Sources</span></div>
-      <div class="stat-pill"><span class="stat-num">${m.local_docs_count}</span><span class="stat-label">Archival Scans</span></div>
+      <div class="stat-pill"><span class="stat-num">${m.gaps_count}</span><span class="stat-label">Research Gaps</span></div>
     `;
 
     // Populate generation select
@@ -2755,6 +2755,13 @@
         <a class="btn-subtle" href="${esc(file.asset_path)}" target="_blank" rel="noopener">Raw File ↗</a>
       `;
       body.innerHTML = `<div class="lightbox-img-stage"><img id="lbImage" src="${esc(file.asset_path)}" alt="${esc(title)}" /></div>`;
+    } else if (file && file.asset_type === "audio" && file.asset_path) {
+      ctrlHtml += `<a class="btn-subtle" href="${esc(file.asset_path)}" download>Download Audio ↓</a>`;
+      body.innerHTML = `<div class="lightbox-doc-reader prose">
+        <h2>${esc(file.name.replace(/\.[^.]+$/, "").replace(/_/g, " "))}</h2>
+        ${src?.summary ? `<p>${esc(src.summary)}</p>` : ""}
+        <audio controls style="width:100%;margin-top:16px;" src="${esc(file.asset_path)}">Your browser does not support inline audio playback.</audio>
+      </div>`;
     } else if (file && file.asset_type === "pdf" && file.asset_path) {
       ctrlHtml += `<a class="btn-subtle" href="${esc(file.asset_path)}" target="_blank" rel="noopener">Open PDF in Tab ↗</a>`;
       body.innerHTML = `<iframe class="lightbox-pdf" src="${esc(file.asset_path)}" title="${esc(title)}"></iframe>`;
