@@ -777,8 +777,17 @@ def main():
     # Wire local assets onto Primary Sources & tag archive files with source/person IDs
     drive_to_src_ids = {}
     drive_to_person_ids = {}
+    asset_by_name = {af["name"].lower(): af for af in archive_files if af.get("name")}
     for src in sources:
-        for did in src["drive_ids"]:
+        matched_dids = list(src["drive_ids"])
+        # Also detect any synced archival filenames referenced directly in raw_citation
+        raw_low = (src.get("raw_citation") or "").lower()
+        if raw_low:
+            for fname_low, af in asset_by_name.items():
+                if len(fname_low) >= 8 and fname_low in raw_low and af["drive_id"] not in matched_dids:
+                    matched_dids.append(af["drive_id"])
+
+        for did in matched_dids:
             drive_to_src_ids.setdefault(did, []).append(src["id"])
             for pid in src["person_ids"]:
                 drive_to_person_ids.setdefault(did, set()).add(pid)
@@ -803,7 +812,7 @@ def main():
     print("[5/5] Building relational person graph & assembling genealogy.json...")
     people_map = {}
     people = []
-    for r in sheets.get("All People (Master)", [])[4:]:
+    for r in sheets.get("All People (Master)", []):
         pid = r.get("A", "")
         if not pid.startswith("FAM-"):
             continue
