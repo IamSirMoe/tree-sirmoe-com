@@ -1078,13 +1078,16 @@ def main():
             "gap_ids": gaps_by_person.get(pid, []),
         }
 
-        # Apply manual story overrides if present
+        # Apply manual story / metadata overrides if present
         if pid in overrides:
             ov = overrides[pid]
             if isinstance(ov, str):
                 p["bio"] = redact_excluded_text(ov)
-            elif isinstance(ov, dict) and ov.get("bio"):
-                p["bio"] = redact_excluded_text(ov["bio"])
+            elif isinstance(ov, dict):
+                if ov.get("bio"):
+                    p["bio"] = redact_excluded_text(ov["bio"])
+                if ov.get("hebrew_name"):
+                    p["hebrew_name"] = redact_excluded_text(ov["hebrew_name"])
 
         people.append(p)
         people_map[pid] = p

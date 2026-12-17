@@ -1,3 +1,6 @@
 {
-  "_comment": "Optional per-person custom stories keyed by Person ID (e.g., 'FAM-001'). Entries here are appended to or replace auto-synced bios during scripts/sync_from_drive.py."
+  "_comment": "Optional per-person custom stories and field overrides keyed by Person ID (e.g., 'FAM-001'). Applied during scripts/sync_from_drive.py.",
+  "FAM-169": {
+    "hebrew_name": "יום טוב ליפמאן בן שמריהו"
+  }
 }
