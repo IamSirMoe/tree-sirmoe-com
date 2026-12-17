@@ -4,11 +4,11 @@
 
 ## **Birth of A. / Mayer [Adolf / Mor / Avraham Meir] Fridman (05 Oct 1847)**
 
-> * **Name:** FRIDMAN, A. / Mayer (Male)  
-> * **Date of Birth:** 05-Oct-1847  
-> * **Father:** Lezer [Lazar / Lorincz] Fridman  
-> * **Mother:** Hany SCHWARZ  
-> * **Town Registered / Record #:** Abaujszanto / 11-15 (Gonc, Abaúj-Torna)  
-> * **Town Born:** Szanto (Abaújszántó)  
-> * **Comments:** Sandak Nathan LIPSCHITZ, Rabbi  
+> * **Name:** FRIDMAN, A. / Mayer (Male) 
+> * **Date of Birth:** 05-Oct-1847 
+> * **Father:** Lezer [Lazar / Lorincz] Fridman 
+> * **Mother:** Hany SCHWARZ 
+> * **Town Registered / Record #:** Abaujszanto / 11-15 (Gonc, Abaúj-Torna) 
+> * **Town Born:** Szanto (Abaújszántó) 
+> * **Comments:** Sandak Nathan LIPSCHITZ, Rabbi 
 > * **Source Film:** LDS 642,726

@@ -208,15 +208,147 @@ def excel_serial_to_date(val, fmt="%Y-%m-%d"):
     return s
 
 
+EXCLUDED_PEOPLE_IDS = {"FAM-003", "FAM-128", "FAM-275"}
+PRIVATE_ASSET_NAME_BLOCKLIST = {"miriam_whatsapp_chat.txt"}
+EXCLUDED_EXTERNAL_URL_SUBSTRINGS = ("/records/902545326",)
+BARE_PRIVATE_DOC_IDS = ("1HYLtfsKs7LrCBJaTbVeHD7kPga7QiZW51KB87fCL3Dk",)
+
+PRIVATE_URL_HOST_PAT = (
+    r"(?:(?:docs|drive|sheets|calendar|mail|groups)\.google\.com"
+    r"|(?:www\.)?google\.com/calendar"
+    r"|chatgpt\.com"
+    r"|chat\.openai\.com)"
+)
+PRIVATE_URL_RE = re.compile(
+    r"https?\\?://" + PRIVATE_URL_HOST_PAT + r"[^\s\"'<>)\]]*",
+    re.I,
+)
+MD_PRIVATE_LINK_RE = re.compile(
+    r"\[([^\]]+)\]\(\s*https?\\?://" + PRIVATE_URL_HOST_PAT + r"[^)]*\)",
+    re.I,
+)
+
+
+def is_private_url(url):
+    if not url:
+        return False
+    if PRIVATE_URL_RE.search(url):
+        return True
+    return any(sub in url for sub in EXCLUDED_EXTERNAL_URL_SUBSTRINGS)
+
+
+def scrub_private_urls(text):
+    """Strip all private Google Workspace / Calendar / Groups / ChatGPT URLs from public text."""
+    if not text:
+        return ""
+    # Unwrap markdown links whose target is a private URL -> keep clean label unless label is also a URL
+    def _unwrap_md(m):
+        label = m.group(1).strip()
+        if PRIVATE_URL_RE.search(label) or re.match(r"^https?\\?://", label, re.I):
+            return ""
+        return label
+
+    text = MD_PRIVATE_LINK_RE.sub(_unwrap_md, text)
+    # Remove any bare or backslash-escaped private URLs
+    text = PRIVATE_URL_RE.sub("", text)
+    # Remove any bare excluded Google Doc IDs
+    for did in BARE_PRIVATE_DOC_IDS:
+        text = text.replace(did, "")
+    # Remove excluded ancestry record URLs
+    for sub in EXCLUDED_EXTERNAL_URL_SUBSTRINGS:
+        text = re.sub(r"https?://[^\s\"'<>|;)]*" + re.escape(sub) + r"[^\s\"'<>|;)]*", "", text)
+    # Clean up empty parentheticals / trailing colons / orphaned pipe separators left by stripped URLs
+    text = re.sub(r"\(\s*\)", "", text)
+    text = re.sub(r"\[\s*\]", "", text)
+    text = re.sub(r";\s*archived tree\.sirmoe\.com correction screenshot:\s*(?=\)|$)", "", text, flags=re.I)
+    text = re.sub(r"\s*\|\s*(?=\||$)", "", text)
+    text = re.sub(r"^\s*\|\s*", "", text)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    return text.strip()
+
+
+def redact_excluded_text(text, is_markdown=False):
+    """Enforce public-tree privacy exclusions (Orzel, FAM-275, FAM-003, FAM-128) cleanly."""
+    if not text:
+        return ""
+    text = scrub_private_urls(text)
+
+    if is_markdown:
+        cleaned_lines = []
+        for line in text.splitlines():
+            # Drop lines that existed solely to hold a stripped Google Calendar / Drive link
+            if re.match(
+                r"^\s*[-*•]?\s*\*?\*?(?:Verified\s+)?(?:first\s+occurrence|calendar(?:\s+event)?)\*?\*?:\s*$",
+                line,
+                re.I,
+            ):
+                continue
+            # Drop lines dedicated to excluded people or the internal HIDE-ORZEL guardrail note
+            if re.search(
+                r"HIDE-ORZEL-PUBLIC-TREE|FAM-275|FAM-003|FAM-128|Brooklyn License #414|902545326|Maria Josefa Hernandez",
+                line,
+                re.I,
+            ):
+                continue
+            if re.search(r"Nuti\s*\(Naftali(?:\s*/\s*Nathan)?\)\s*Orzel", line, re.I):
+                # If the line is Ivonne's bullet with a trailing divorce clause, strip only the clause
+                if re.search(r"Ivonne Yablonovich", line, re.I) and re.search(r"[—–-]\s*Divorced from", line, re.I):
+                    line = re.sub(r"\s*[—–-]\s*Divorced from\s*\*?\*?Nuti[^(\n]*(?:\([^)]*\))?", "", line, flags=re.I)
+                else:
+                    continue
+            cleaned_lines.append(line)
+        text = "\n".join(cleaned_lines)
+
+    # Surgical phrase cleanups so remaining prose reads naturally
+    replacements = [
+        # Yuda Friedman bio / chronicle clause mentioning Martha Friedman
+        (r";\s*married to Martha Friedman\s*`?MLA-P0055`?", ""),
+        (r"\bmarried to Martha Friedman\b[^;.)\n]*", ""),
+        (r"\bMartha Friedman\b(?:\s*\(`?FAM-003`?\))?", ""),
+        (r"\bMaria Josefa Hernandez De'?Bernal\b(?:\s*\(`?FAM-128`?\))?", ""),
+        # Q4 heading & Moshe civil dual-surname mentions
+        (r",\s*Ivonne\s*&\s*Nathan\s+Orzel\s+1984\s+License\s*\(#414\)", ""),
+        (r";\s*legal Mexican dual surname\s*\*Moshe Israel Orzel Yablonovich\*", ""),
+        (r";\s*Mexican civil dual surname\s*\*\*MOSHE ISRAEL ORZEL YABLONOVICH\*\*", ""),
+        (r"\bMoshe Israel Orzel Yablonovich\b", "Moshe Israel Yablonovich"),
+        (r"\bMoshe Israel Yablonovich Orzel\b", "Moshe Israel Yablonovich"),
+        # SRC-162 cleanups
+        (r"Ivonne\s*&\s*(?:Nathan\s*)?(?:Orzel\s*)?\(1984 Bklyn Lic\. #414\):\s*\|?\s*", ""),
+        (r"\(1\)\s*1984 Brooklyn License #414 between Ivonne Yablonovich Feldman and Nathan Orzel;\s*", ""),
+        (r"Nathan\s*\(Nuti\s*/\s*Naftali\)\s*Orzel,?\s*", ""),
+        (r"/\s*Orzel\s*/", "/"),
+        (r"#414,\s*", ""),
+        (r"1984;\s*(?=2016-03-02)", ""),
+        # Final catch-all for excluded tokens
+        (r"\bNuti\s*\(Naftali(?:\s*/\s*Nathan)?\)\s*Orzel\b", ""),
+        (r"\bNathan\s+Orzel\b", ""),
+        (r"\bOrzel\b", ""),
+        (r"\bFAM-(?:003|128|275)\b", ""),
+    ]
+    for pat, repl in replacements:
+        text = re.sub(pat, repl, text, flags=re.I)
+
+    # Tidying punctuation artifacts after redaction
+    text = re.sub(r"\s+(['’]s)\b", r"\1", text)
+    text = re.sub(r",\s*,+", ", ", text)
+    text = re.sub(r";\s*;+", "; ", text)
+    text = re.sub(r"\(\s*\)", "", text)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    if is_markdown:
+        text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
 def clean_md(text):
-    """Strip inline base64 data URIs and unescape Google Docs markdown artifacts."""
+    """Strip inline base64 data URIs, unescape Google Docs markdown artifacts, and scrub private URLs/exclusions."""
     if not text:
         return ""
     text = re.sub(r"\[image\d+\]:\s*<data:image/[^>]+>", "", text)
     text = re.sub(r"!\[[^\]]*\]\[image\d+\]", "", text)
     text = re.sub(r"data:image/[^\s)>\"]+", "", text)
-    # Unescape common Google Docs markdown backslash escapes
-    text = re.sub(r"\\([#.\-()!_*+\[\]])", r"\1", text)
+    # Unescape common Google Docs markdown backslash escapes (including \: in exported URLs)
+    text = re.sub(r"\\([#.\-()!_*+\[\]:])", r"\1", text)
+    text = redact_excluded_text(text, is_markdown=True)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
@@ -287,7 +419,7 @@ def parse_fam_ids(raw):
 
 
 def extract_urls(raw):
-    """Extract all HTTP(S) URLs and Google Drive IDs from a citation/URL cell."""
+    """Extract Google Drive IDs (for local asset syncing) and public external HTTP(S) URLs."""
     if not raw:
         return [], []
     urls = re.findall(r"https?://[^\s|;,)>\"]+", raw)
@@ -302,6 +434,8 @@ def extract_urls(raw):
                 if did not in drive_ids:
                     drive_ids.append(did)
                 continue
+        if is_private_url(u):
+            continue
         if u not in ext_urls:
             ext_urls.append(u)
     return drive_ids, ext_urls
@@ -400,22 +534,26 @@ def get_drive_file_meta(file_id):
 def sync_single_asset(file_meta, cfg, force=False):
     """Download/export one Drive file into assets/docs/ and assets/thumbs/."""
     fid = file_meta["id"]
+    name = file_meta.get("name", fid)
     mt = file_meta.get("mimeType", "")
     size = int(file_meta.get("size", 0) or 0)
     max_bytes = cfg.get("max_asset_bytes", 45_000_000)
 
     result = {
         "drive_id": fid,
-        "name": file_meta.get("name", fid),
+        "name": name,
         "folder": file_meta.get("folder", "Archive"),
         "mime_type": mt,
         "size_bytes": size,
-        "drive_url": file_meta.get("webViewLink", f"https://drive.google.com/file/d/{fid}/view"),
         "asset_type": "external_drive",
         "asset_path": None,
         "thumb_path": None,
         "status": "skipped",
     }
+
+    if name.strip().lower() in PRIVATE_ASSET_NAME_BLOCKLIST:
+        result["status"] = "private_blocklisted"
+        return result
 
     # Skip folders or huge binaries (e.g. 143MB raw audio exceeding GitHub limits)
     if mt == "application/vnd.google-apps.folder":
@@ -426,14 +564,11 @@ def sync_single_asset(file_meta, cfg, force=False):
         result["status"] = f"too_large ({size/1024/1024:.1f}MB)"
         return result
 
-    # 1. Google Docs -> export as Markdown
+    # 1. Google Docs -> ALWAYS re-export as privacy-scrubbed Markdown so edits & redactions stay live
     if mt == "application/vnd.google-apps.document":
         out_md = DOCS_DIR / f"{fid}.md"
         result["asset_type"] = "doc"
         result["asset_path"] = f"assets/docs/{fid}.md"
-        if out_md.exists() and not force:
-            result["status"] = "cached"
-            return result
         tmp = CACHE_DIR / f"{fid}.md"
         try:
             run_cmd(["gdrive", "readonly", "export", fid, str(tmp), "--format", "md"])
@@ -446,7 +581,24 @@ def sync_single_asset(file_meta, cfg, force=False):
             result["status"] = f"error: {e}"
         return result
 
-    # 2. Google Sheets -> export as CSV/markdown summary table (skip huge sheets)
+    # 1b. Plain text archival transcripts (e.g. VHA testimony transcript) -> download & scrub to Markdown
+    if mt == "text/plain" and size <= 2_000_000:
+        out_md = DOCS_DIR / f"{fid}.md"
+        result["asset_type"] = "doc"
+        result["asset_path"] = f"assets/docs/{fid}.md"
+        tmp = CACHE_DIR / f"{fid}.txt"
+        try:
+            run_cmd(["gdrive", "readonly", "download", fid, "--out", str(tmp)])
+            cleaned = redact_excluded_text(tmp.read_text(encoding="utf-8", errors="replace"), is_markdown=True)
+            out_md.write_text(cleaned, encoding="utf-8")
+            result["status"] = "exported_txt"
+        except Exception as e:
+            result["asset_path"] = None
+            result["asset_type"] = "external_drive"
+            result["status"] = f"error: {e}"
+        return result
+
+    # 2. Google Sheets -> skip exporting raw spreadsheets
     if mt == "application/vnd.google-apps.spreadsheet":
         result["asset_type"] = "spreadsheet"
         result["status"] = "sheet_link"
@@ -612,6 +764,17 @@ def main():
 
     sheets = read_xlsx_sheets(xlsx_path)
 
+    # Determine dynamically excluded person IDs (explicit blocklist + Tier 4 / Private Archive Only)
+    excluded_ids = set(EXCLUDED_PEOPLE_IDS)
+    for r in sheets.get("All People (Master)", []):
+        pid = r.get("A", "")
+        tier = (r.get("R", "") or "").lower()
+        if pid.startswith("FAM-") and ("tier 4" in tier or "private archive only" in tier):
+            excluded_ids.add(pid)
+
+    def filter_fams(fams):
+        return [fid for fid in fams if fid not in excluded_ids]
+
     # 2. Export Quadrant Narrative Chronicles
     print(f"[2/5] Exporting {len(cfg['quadrant_docs'])} Quadrant Narrative Chronicles...")
     chronicles = []
@@ -626,18 +789,18 @@ def main():
                 "q_key": qd["q_key"],
                 "title": qd["title"],
                 "subtitle": qd["subtitle"],
-                "drive_id": qd["drive_id"],
                 "word_count": len(cleaned.split()),
                 "markdown": cleaned,
             })
             extracted = extract_stories_from_markdown(cleaned, qd["title"], qd["q_key"])
             for fid, items in extracted.items():
-                doc_stories_by_fam.setdefault(fid, []).extend(items)
+                if fid not in excluded_ids:
+                    doc_stories_by_fam.setdefault(fid, []).extend(items)
         except Exception as e:
             print(f"  WARN: Could not export {qd['title']}: {e}")
 
     # 3. Parse Spreadsheet Tabs
-    print("[3/5] Parsing people, yahrzeits, sources, ruled-out leads & research gaps...")
+    print("[3/5] Parsing people, yahrzeits, sources, ruled-out leads, gaps & curated stories...")
 
     # 3a. Yahrzeits
     yahrzeits = []
@@ -646,50 +809,56 @@ def main():
         yid = r.get("A", "")
         if not yid.startswith("YHR-"):
             continue
-        pid = r.get("B", "")
+        raw_pid = r.get("B", "")
+        pid_list = filter_fams(parse_fam_ids(raw_pid))
+        if parse_fam_ids(raw_pid) and not pid_list:
+            continue
+        pid = "; ".join(pid_list) if len(pid_list) > 1 else (pid_list[0] if pid_list else redact_excluded_text(raw_pid))
         y = {
             "id": yid,
             "person_id": pid,
-            "full_name": r.get("C", ""),
-            "hebrew_name": r.get("D", ""),
-            "gregorian_passing": excel_serial_to_date(r.get("E", "")),
-            "hebrew_yahrzeit": r.get("F", ""),
-            "english_date": excel_serial_to_date(r.get("G", ""), "%b %d"),
-            "branch": r.get("H", ""),
-            "resting_place": r.get("I", ""),
-            "citation": r.get("J", ""),
-            "notes": r.get("K", ""),
+            "full_name": redact_excluded_text(r.get("C", "")),
+            "hebrew_name": redact_excluded_text(r.get("D", "")),
+            "gregorian_passing": redact_excluded_text(excel_serial_to_date(r.get("E", ""))),
+            "hebrew_yahrzeit": redact_excluded_text(r.get("F", "")),
+            "english_date": redact_excluded_text(excel_serial_to_date(r.get("G", ""), "%b %d")),
+            "branch": redact_excluded_text(r.get("H", "")),
+            "resting_place": redact_excluded_text(r.get("I", "")),
+            "citation": redact_excluded_text(r.get("J", "")),
+            "notes": redact_excluded_text(r.get("K", "")),
         }
         yahrzeits.append(y)
-        if pid:
-            yahrzeit_by_person[pid] = y
+        for p_one in pid_list:
+            yahrzeit_by_person[p_one] = y
 
     # 3b. Primary Sources
     sources = []
     sources_by_id = {}
     referenced_drive_ids = set()
+    raw_citation_by_src = {}
     for r in sheets.get("Primary Sources", []):
         sid = r.get("A", "")
         if not sid.startswith("SRC-"):
             continue
-        pids = parse_fam_ids(r.get("B", ""))
+        pids = filter_fams(parse_fam_ids(r.get("B", "")))
         raw_url = r.get("H", "")
         dids, ext_urls = extract_urls(raw_url)
         for did in dids:
             referenced_drive_ids.add(did)
+        raw_citation_by_src[sid] = raw_url
         src = {
             "id": sid,
             "person_ids": pids,
-            "names": r.get("C", ""),
-            "type": r.get("D", ""),
-            "title": r.get("E", ""),
-            "repo": r.get("F", ""),
-            "date": excel_serial_to_date(r.get("G", "")),
-            "raw_citation": raw_url,
+            "names": redact_excluded_text(r.get("C", "")),
+            "type": redact_excluded_text(r.get("D", "")),
+            "title": redact_excluded_text(r.get("E", "")),
+            "repo": redact_excluded_text(r.get("F", "")),
+            "date": redact_excluded_text(excel_serial_to_date(r.get("G", ""))),
+            "raw_citation": redact_excluded_text(raw_url),
             "drive_ids": dids,
             "external_urls": ext_urls,
-            "summary": r.get("I", ""),
-            "confidence": r.get("J", ""),
+            "summary": redact_excluded_text(r.get("I", "")),
+            "confidence": redact_excluded_text(r.get("J", "")),
             "assets": [],
         }
         sources.append(src)
@@ -703,14 +872,14 @@ def main():
             continue
         ruled_out.append({
             "id": eid,
-            "target": r.get("B", ""),
-            "disproven": r.get("C", ""),
-            "source_ref": r.get("D", ""),
-            "reason": r.get("E", ""),
-            "ruled_out_by": r.get("F", ""),
-            "date": excel_serial_to_date(r.get("G", "")),
-            "alternative": r.get("H", ""),
-            "person_ids": parse_fam_ids(" ".join([r.get("B", ""), r.get("E", ""), r.get("H", "")])),
+            "target": redact_excluded_text(r.get("B", "")),
+            "disproven": redact_excluded_text(r.get("C", "")),
+            "source_ref": redact_excluded_text(r.get("D", "")),
+            "reason": redact_excluded_text(r.get("E", "")),
+            "ruled_out_by": redact_excluded_text(r.get("F", "")),
+            "date": redact_excluded_text(excel_serial_to_date(r.get("G", ""))),
+            "alternative": redact_excluded_text(r.get("H", "")),
+            "person_ids": filter_fams(parse_fam_ids(" ".join([r.get("B", ""), r.get("E", ""), r.get("H", "")]))),
         })
 
     # 3d. Open Research Gaps
@@ -720,23 +889,56 @@ def main():
         gid = r.get("A", "")
         if not gid.startswith("GAP-"):
             continue
-        pids = parse_fam_ids(r.get("B", ""))
+        pids = filter_fams(parse_fam_ids(r.get("B", "")))
         g = {
             "id": gid,
             "person_ids": pids,
-            "full_name": r.get("C", ""),
-            "quadrant": r.get("D", ""),
+            "full_name": redact_excluded_text(r.get("C", "")),
+            "quadrant": redact_excluded_text(r.get("D", "")),
             "q_key": QUADRANT_KEY_MAP.get(r.get("D", ""), "core"),
-            "question": r.get("E", ""),
-            "archives": r.get("F", ""),
-            "priority": r.get("G", ""),
-            "status": r.get("H", ""),
-            "researcher": r.get("I", ""),
-            "notes": r.get("J", ""),
+            "question": redact_excluded_text(r.get("E", "")),
+            "archives": redact_excluded_text(r.get("F", "")),
+            "priority": redact_excluded_text(r.get("G", "")),
+            "status": redact_excluded_text(r.get("H", "")),
+            "researcher": redact_excluded_text(r.get("I", "")),
+            "notes": redact_excluded_text(r.get("J", "")),
         }
         gaps.append(g)
         for pid in pids:
             gaps_by_person.setdefault(pid, []).append(g["id"])
+
+    # 3e. Curated Stories (Stories (tree.sirmoe.com) tab)
+    stories = []
+    for r in sheets.get("Stories (tree.sirmoe.com)", []):
+        st_id = r.get("A", "")
+        if not st_id.startswith("STORY-"):
+            continue
+        quad_raw = r.get("D", "")
+        q_key = "core"
+        if "Friedman" in quad_raw or "Quadrant 1" in quad_raw:
+            q_key = "moe_paternal"
+        elif "Lieberman" in quad_raw or "Quadrant 2" in quad_raw:
+            q_key = "moe_maternal"
+        elif "Weinschneider" in quad_raw or "Quadrant 3" in quad_raw:
+            q_key = "blima_paternal"
+        elif "Yablonovich" in quad_raw or "Quadrant 4" in quad_raw:
+            q_key = "blima_maternal"
+        st_dids, st_ext_urls = extract_urls(r.get("J", ""))
+        stories.append({
+            "id": st_id,
+            "title": redact_excluded_text(r.get("B", "")),
+            "subtitle": redact_excluded_text(r.get("C", "")),
+            "quadrant": redact_excluded_text(quad_raw),
+            "q_key": q_key,
+            "era": redact_excluded_text(r.get("E", "")),
+            "locations": redact_excluded_text(r.get("F", "")),
+            "person_ids": filter_fams(parse_fam_ids(r.get("G", ""))),
+            "narrative": redact_excluded_text(r.get("H", "")),
+            "source_ids": re.findall(r"SRC-\d+", r.get("I", "")),
+            "external_urls": st_ext_urls,
+            "drive_ids": st_dids,
+            "status": redact_excluded_text(r.get("K", "")),
+        })
 
     # 4. Sync Archival Media & Documents from Google Drive
     archive_files = []
@@ -762,17 +964,19 @@ def main():
             for fut in concurrent.futures.as_completed(futs):
                 res = fut.result()
                 asset_by_drive_id[res["drive_id"]] = res
-                archive_files.append(res)
+                if res.get("asset_path"):
+                    archive_files.append(res)
         archive_files.sort(key=lambda x: (x["folder"], x["name"]))
-        ok_cnt = sum(1 for a in archive_files if a["asset_path"])
-        print(f"  Synced {ok_cnt}/{len(archive_files)} files into local assets/docs/.")
+        print(f"  Synced {len(archive_files)}/{len(all_to_sync)} files into local assets/docs/.")
     else:
         print("[4/5] --skip-media set; reusing existing local assets/docs/ if present...")
         if OUT_JSON.exists():
             prev = json.loads(OUT_JSON.read_text(encoding="utf-8"))
             for af in prev.get("archive_files", []):
-                asset_by_drive_id[af["drive_id"]] = af
-                archive_files.append(af)
+                af.pop("drive_url", None)
+                if af.get("asset_path"):
+                    asset_by_drive_id[af["drive_id"]] = af
+                    archive_files.append(af)
 
     # Wire local assets onto Primary Sources & tag archive files with source/person IDs
     drive_to_src_ids = {}
@@ -781,50 +985,60 @@ def main():
     for src in sources:
         matched_dids = list(src["drive_ids"])
         # Also detect any synced archival filenames referenced directly in raw_citation
-        raw_low = (src.get("raw_citation") or "").lower()
+        raw_low = (raw_citation_by_src.get(src["id"]) or "").lower()
         if raw_low:
             for fname_low, af in asset_by_name.items():
                 if len(fname_low) >= 8 and fname_low in raw_low and af["drive_id"] not in matched_dids:
                     matched_dids.append(af["drive_id"])
 
         for did in matched_dids:
-            drive_to_src_ids.setdefault(did, []).append(src["id"])
-            for pid in src["person_ids"]:
-                drive_to_person_ids.setdefault(did, set()).add(pid)
-            if did in asset_by_drive_id:
+            if did in asset_by_drive_id and asset_by_drive_id[did].get("asset_path"):
                 af = asset_by_drive_id[did]
+                drive_to_src_ids.setdefault(did, []).append(src["id"])
+                for pid in src["person_ids"]:
+                    if pid not in excluded_ids:
+                        drive_to_person_ids.setdefault(did, set()).add(pid)
                 src["assets"].append({
                     "drive_id": did,
                     "name": af["name"],
                     "asset_type": af["asset_type"],
                     "asset_path": af["asset_path"],
                     "thumb_path": af["thumb_path"],
-                    "drive_url": af["drive_url"],
                 })
 
     for af in archive_files:
         did = af["drive_id"]
         af["source_ids"] = drive_to_src_ids.get(did, [])
-        af["person_ids"] = sorted(drive_to_person_ids.get(did, set()))
+        af["person_ids"] = sorted(p for p in drive_to_person_ids.get(did, set()) if p not in excluded_ids)
         af["q_key"] = infer_quadrant_from_folder(af["folder"])
 
-    # 3e. Parse All People (Master)
+    # 3f. Parse All People (Master) — omitting excluded_ids
     print("[5/5] Building relational person graph & assembling genealogy.json...")
     people_map = {}
     people = []
     for r in sheets.get("All People (Master)", []):
         pid = r.get("A", "")
-        if not pid.startswith("FAM-"):
+        if not pid.startswith("FAM-") or pid in excluded_ids:
             continue
         quad = r.get("B", "")
         q_key = QUADRANT_KEY_MAP.get(quad, "core")
         gen = r.get("C", "")
         gmeta = GENERATION_META.get(gen, {"order": 0})
-        father_ids = parse_fam_ids(r.get("J", ""))
-        mother_ids = parse_fam_ids(r.get("K", ""))
-        spouse_ids = parse_fam_ids(r.get("L", ""))
+        father_ids = filter_fams(parse_fam_ids(r.get("J", "")))
+        mother_ids = filter_fams(parse_fam_ids(r.get("K", "")))
+        spouse_ids = filter_fams(parse_fam_ids(r.get("L", "")))
         base = baseline_bios.get(pid, {})
         yhr = yahrzeit_by_person.get(pid)
+
+        birth_surname = redact_excluded_text(r.get("H", ""))
+        father_id = father_ids[0] if father_ids else ""
+
+        # Explicit public-tree privacy rules ([LA-RULE:HIDE-ORZEL-PUBLIC-TREE:20261214])
+        if pid == "FAM-274":
+            spouse_ids = []
+        elif pid == "FAM-291":
+            father_id = ""
+            birth_surname = "Yablonovich"
 
         p = {
             "id": pid,
@@ -832,19 +1046,19 @@ def main():
             "q_key": q_key,
             "gen": gen,
             "gen_order": gmeta["order"],
-            "branch": r.get("D", ""),
-            "full_name": r.get("E", ""),
-            "display_name": r.get("F", "") or r.get("E", ""),
-            "hebrew_name": r.get("G", ""),
-            "birth_surname": r.get("H", ""),
-            "relationship": r.get("I", ""),
-            "father_id": father_ids[0] if father_ids else "",
+            "branch": redact_excluded_text(r.get("D", "")),
+            "full_name": redact_excluded_text(r.get("E", "")),
+            "display_name": redact_excluded_text(r.get("F", "") or r.get("E", "")),
+            "hebrew_name": redact_excluded_text(r.get("G", "")),
+            "birth_surname": birth_surname,
+            "relationship": redact_excluded_text(r.get("I", "")),
+            "father_id": father_id,
             "mother_id": mother_ids[0] if mother_ids else "",
             "spouse_ids": spouse_ids,
             "children_ids": [],
-            "birth": excel_serial_to_date(r.get("M", "")),
-            "passing": excel_serial_to_date(r.get("N", "")),
-            "location": r.get("O", ""),
+            "birth": redact_excluded_text(excel_serial_to_date(r.get("M", ""))),
+            "passing": redact_excluded_text(excel_serial_to_date(r.get("N", ""))),
+            "location": redact_excluded_text(r.get("O", "")),
             "living": r.get("P", "") or "Unknown",
             "verification": r.get("Q", ""),
             "art_tier": r.get("R", ""),
@@ -852,10 +1066,14 @@ def main():
             "legacy_mfd_id": r.get("T", ""),
             "is_root": (gen == "Gen 4" and q_key == "core"),
             "is_direct_ancestor": False,
-            "bio": base.get("bio", ""),
+            "bio": redact_excluded_text(base.get("bio", "")),
             "stories": doc_stories_by_fam.get(pid, []),
-            "resting_place": (yhr["resting_place"] if yhr and yhr.get("resting_place") else base.get("resting_place", "")),
-            "hebrew_yahrzeit": (yhr["hebrew_yahrzeit"] if yhr and yhr.get("hebrew_yahrzeit") else base.get("hebrew_yahrzeit", "")),
+            "resting_place": redact_excluded_text(
+                yhr["resting_place"] if yhr and yhr.get("resting_place") else base.get("resting_place", "")
+            ),
+            "hebrew_yahrzeit": redact_excluded_text(
+                yhr["hebrew_yahrzeit"] if yhr and yhr.get("hebrew_yahrzeit") else base.get("hebrew_yahrzeit", "")
+            ),
             "source_ids": [],
             "gap_ids": gaps_by_person.get(pid, []),
         }
@@ -864,9 +1082,9 @@ def main():
         if pid in overrides:
             ov = overrides[pid]
             if isinstance(ov, str):
-                p["bio"] = ov
+                p["bio"] = redact_excluded_text(ov)
             elif isinstance(ov, dict) and ov.get("bio"):
-                p["bio"] = ov["bio"]
+                p["bio"] = redact_excluded_text(ov["bio"])
 
         people.append(p)
         people_map[pid] = p
@@ -924,7 +1142,7 @@ def main():
                 first_src = sources_by_id.get(p["source_ids"][0])
                 if first_src and first_src.get("summary"):
                     parts.append(first_src["summary"])
-            p["bio"] = " ".join(parts).strip()
+            p["bio"] = redact_excluded_text(" ".join(parts).strip())
         p["tags"] = build_tags(p, p["source_ids"])
         p["places"] = extract_places_from_location(p["location"])
 
@@ -1036,6 +1254,7 @@ def main():
             "yahrzeits_count": len(yahrzeits),
             "ruled_out_count": len(ruled_out),
             "gaps_count": len(gaps),
+            "stories_count": len(stories),
             "mapped_places_count": len(migration_places),
             "mapped_people_count": sum(1 for p in people if p["places"]),
             "quadrant_counts": quad_counts,
@@ -1045,6 +1264,7 @@ def main():
         "sources": sources,
         "archive_files": archive_files,
         "chronicles": chronicles,
+        "stories": stories,
         "yahrzeits": yahrzeits,
         "ruled_out": ruled_out,
         "gaps": gaps,
@@ -1054,11 +1274,35 @@ def main():
         },
     }
 
-    OUT_JSON.write_text(json.dumps(dataset, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    serialized = json.dumps(dataset, ensure_ascii=False, separators=(",", ":"))
+    OUT_JSON.write_text(serialized, encoding="utf-8")
+
+    # Automated zero-leak privacy audit across genealogy.json and all exported assets/docs/*.md
+    audit_errors = []
+    forbidden_re = re.compile(r"Orzel|FAM-275|FAM-003|FAM-128|1HYLtfsKs7LrCBJaTbVeHD7kPga7QiZW51KB87fCL3Dk", re.I)
+    for label, blob in [("assets/data/genealogy.json", serialized)] + [
+        (f"assets/docs/{p.name}", p.read_text(encoding="utf-8", errors="replace"))
+        for p in sorted(DOCS_DIR.glob("*.md"))
+    ]:
+        u_hits = PRIVATE_URL_RE.findall(blob)
+        f_hits = forbidden_re.findall(blob)
+        if u_hits:
+            audit_errors.append(f"{label}: {len(u_hits)} private URLs remaining (e.g. {u_hits[:2]})")
+        if f_hits:
+            audit_errors.append(f"{label}: {len(f_hits)} forbidden terms remaining ({set(f_hits)})")
+
     size_kb = OUT_JSON.stat().st_size / 1024
     print(f"\nDONE! Wrote {OUT_JSON} ({size_kb:.1f} KB)")
-    print(f"  People: {len(people)} | Mapped: {dataset['meta']['mapped_people_count']} across {len(migration_places)} places & {len(migration_routes)} routes")
-    print(f"  Sources: {len(sources)} | Local docs: {dataset['meta']['local_docs_count']} | Chronicles: {len(chronicles)}")
+    print(f"  People: {len(people)} (excluded {len(excluded_ids)}) | Mapped: {dataset['meta']['mapped_people_count']} across {len(migration_places)} places & {len(migration_routes)} routes")
+    print(f"  Sources: {len(sources)} | Local docs: {dataset['meta']['local_docs_count']} | Stories: {len(stories)} | Chronicles: {len(chronicles)}")
+    print(f"  Yahrzeits: {len(yahrzeits)} | Ruled-out: {len(ruled_out)} | Gaps: {len(gaps)}")
+    if audit_errors:
+        print("\nPRIVACY AUDIT FAILED:")
+        for err in audit_errors:
+            print("  ERROR:", err)
+        sys.exit(2)
+    else:
+        print("  PRIVACY AUDIT PASSED: 0 private URLs, 0 forbidden terms across genealogy.json & assets/docs/*.md")
 
 
 if __name__ == "__main__":

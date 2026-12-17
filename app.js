@@ -2318,30 +2318,91 @@
   function renderChroniclesView() {
     const main = document.getElementById("mainContent");
     const chronicles = DATA.chronicles || [];
-    if (!chronicles.length) {
+    const curatedStories = DATA.stories || [];
+    if (!chronicles.length && !curatedStories.length) {
       main.innerHTML = `<div class="empty-state"><h3>No chronicles synced yet</h3></div>`;
       return;
     }
 
-    const active = chronicles.find((c) => c.q_key === state.chronicleKey) || chronicles[0];
-    state.chronicleKey = active.q_key;
+    const showingStories = state.chronicleKey === "featured_stories" && curatedStories.length > 0;
+    const active = !showingStories ? chronicles.find((c) => c.q_key === state.chronicleKey) || chronicles[0] : null;
+    if (!showingStories && active) state.chronicleKey = active.q_key;
 
-    const sidebar = chronicles
-      .map((c) => {
-        const q = getQ(c.q_key);
-        return `<button type="button" class="chronicle-nav-btn ${c.q_key === active.q_key ? "active" : ""}" data-chronicle="${esc(c.q_key)}">
-          <div class="chronicle-nav-title"><span class="q-dot" style="background:${q.color};margin-right:7px;"></span>${esc(c.title)}</div>
-          <div class="chronicle-nav-sub">${esc(c.subtitle)}</div>
-          <div class="mono" style="margin-top:6px;color:var(--ink-muted);">${c.word_count.toLocaleString()} words</div>
-        </button>`;
-      })
-      .join("");
+    const storiesNavBtn = curatedStories.length
+      ? `<button type="button" class="chronicle-nav-btn ${showingStories ? "active" : ""}" data-chronicle="featured_stories">
+          <div class="chronicle-nav-title"><span class="q-dot" style="background:var(--gold);margin-right:7px;"></span>Featured Family Stories</div>
+          <div class="chronicle-nav-sub">Curated multi-generational narratives across all four lineages</div>
+          <div class="mono" style="margin-top:6px;color:var(--ink-muted);">${curatedStories.length} curated stories</div>
+        </button>`
+      : "";
+
+    const sidebar =
+      storiesNavBtn +
+      chronicles
+        .map((c) => {
+          const q = getQ(c.q_key);
+          return `<button type="button" class="chronicle-nav-btn ${!showingStories && c.q_key === active.q_key ? "active" : ""}" data-chronicle="${esc(c.q_key)}">
+            <div class="chronicle-nav-title"><span class="q-dot" style="background:${q.color};margin-right:7px;"></span>${esc(c.title)}</div>
+            <div class="chronicle-nav-sub">${esc(c.subtitle)}</div>
+            <div class="mono" style="margin-top:6px;color:var(--ink-muted);">${c.word_count.toLocaleString()} words</div>
+          </button>`;
+        })
+        .join("");
+
+    let articleHtml = "";
+    if (showingStories) {
+      articleHtml = `
+        <h1>Featured Family Stories</h1>
+        <p style="color:var(--ink-secondary);margin-bottom:20px;">${curatedStories.length} curated narratives linking primary archival records, oral testimonies, and family dossiers.</p>
+        <div class="card-list">
+          ${curatedStories
+            .map((st) => {
+              const q = getQ(st.q_key);
+              const famChips = (st.person_ids || [])
+                .filter((id) => PEOPLE_BY_ID.has(id))
+                .map((id) => {
+                  const p = PEOPLE_BY_ID.get(id);
+                  return `<button type="button" class="fam-inline-link" data-open-person="${esc(id)}">${esc(p.display_name || p.full_name)}</button>`;
+                })
+                .join("");
+              const srcChips = (st.source_ids || [])
+                .filter((id) => SOURCES_BY_ID.has(id))
+                .map((id) => `<button type="button" class="btn-subtle" data-open-source="${esc(id)}">${esc(id)}</button>`)
+                .join("");
+              const extBtns = (st.external_urls || [])
+                .map((u, idx) => {
+                  let host = "External Link";
+                  try {
+                    host = new URL(u).hostname.replace(/^www\./, "");
+                  } catch {}
+                  return `<a class="btn-subtle" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host)}${st.external_urls.length > 1 ? ` #${idx + 1}` : ""} ↗</a>`;
+                })
+                .join("");
+              return `<div class="info-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="mono" style="color:${q.color};"><span class="q-dot" style="background:${q.color};margin-right:6px;"></span>${esc(st.quadrant || q.short)}</span>
+                  ${st.era ? `<span class="pill gold">${esc(st.era)}</span>` : ""}
+                </div>
+                <div class="info-card-title" style="font-size:1.12rem;">${esc(st.title)}</div>
+                ${st.subtitle ? `<div style="font-size:0.86rem;color:var(--ink-secondary);font-weight:500;">${esc(st.subtitle)}</div>` : ""}
+                ${st.locations ? `<div class="mono" style="font-size:0.75rem;color:var(--ink-muted);">${esc(st.locations)}</div>` : ""}
+                <div style="font-size:0.9rem;line-height:1.6;">${esc(st.narrative)}</div>
+                ${famChips ? `<div class="tag-row">${famChips}</div>` : ""}
+                ${srcChips || extBtns ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${srcChips}${extBtns}</div>` : ""}
+              </div>`;
+            })
+            .join("")}
+        </div>
+      `;
+    } else {
+      articleHtml = renderMarkdown(active.markdown);
+    }
 
     main.innerHTML = `
       <div class="chronicles-layout">
         <aside class="chronicle-sidebar">${sidebar}</aside>
         <article class="chronicle-article prose">
-          ${renderMarkdown(active.markdown)}
+          ${articleHtml}
         </article>
       </div>
     `;
@@ -2352,6 +2413,9 @@
         renderChroniclesView();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
+    });
+    main.querySelectorAll("[data-open-source]").forEach((btn) => {
+      btn.addEventListener("click", () => openLightboxForSource(btn.dataset.openSource));
     });
   }
 
