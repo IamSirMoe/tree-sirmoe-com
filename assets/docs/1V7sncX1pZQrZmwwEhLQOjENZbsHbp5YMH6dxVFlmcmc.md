@@ -189,9 +189,9 @@ DECEMBER 12, 2026 — UNIFIED GENEALOGY HUB SYNC & COMPLETE 23-YAHRZEIT MASTER R
 • Efraim Menachem Mendel Yablonovich z"l (13 Adar — Series r3kmnqpa9kf9ulb05l560o8loc): Official Kehilá Ashkenazí Fallecimientos records in Naye Zajn (June 1, 2013, p. 46) confirm his civil passing date as February 23, 2013 (13 Adar 5773) in Mexico City (born c. 1928 in Myszyniec, Poland). Standalone Master Profile: Efraim Menachem Mendel Yablonovich (MLA-P0209 / FAM-255). 
 • Babita Ethel Feldman a"h (3 Shevat — Series 9dtb66fqoocm8ktcogkfj4l7ng): Identified in the June 2013 Mexico City testamentary probate notice (Escritura 39,247, Notaría 221 D.F.) as Ethel Gancz Katz de Feldman (wife of Moisés Isidoro Feldman Gancz, Moshe Yisrael ben Gdaliyahu Yitzkhak, b. Apr 14, 1909 Petrila, Romania, passed away 1972–1984; mother of Eva Feldman Gancz de Yablonovich [born Jan 14, 1935 in Iași, Romania per VHA Interview Code 44203] and Paula "Poli" Feldman Gancz de Stern z"l, 18 Shevat provisional, Feb 5, 2026).
 
-2. Complete Unified 23-Yahrzeit Reference Roll (Synced with Moe & Blima — Master Family Tree & Genealogy Hub, Dec 12, 2026): 
+2. Complete Unified Yahrzeit Reference Roll (Synced with Moe & Blima — Master Family Tree & Genealogy Hub, Dec 18, 2026): 
 (Per protocol, newly discovered historical/ancestral yahrzeits below are preserved in the Genealogy Hub and are NOT auto-created on Google Calendar unless explicitly requested and authorized by Moe.) 
-• 4 Tishrei: Avraham Meir Friedman z"l (אברהם מאיר בן יקותיאל יהודה; FAM-013 / MLA-P0122, Moe's paternal grandfather, d. ca. 1991–1992) — Active on Calendar 
+• 4 Tishrei: Avraham Meir Friedman z"l (אברהם מאיר בן יקותיאל יהודה; FAM-013 / MLA-P0122, Moe's paternal grandfather, d. 4 Tishrei 5756 / Sept 28, 1995 [or Sept 27, 1995 after sunset], confirmed Dec 16, 2026 via SRC-189) — Active on Calendar 
 • 13 Tishrei: Mrs. Miriam Reizel (Sobel) Weinschneider a"h (מרים רייזל בת ר׳ דוב; FAM-352, Rabbi Sidney Weinschneider's 1st wife & Rabbi Eliot's biological mother, d. Oct 9, 1954, Waldheim Gate 38) — Hub-Tracked 
 • 5 Cheshvan: Pinchos ("Pinny") Weinschneider z"l (פנחס בן אליהו; infant son of Dr. Eli & Esther Sara Weinschneider, d. Oct 14, 2018) — Active on Calendar 
 • 17 Cheshvan: Sara ("Bubby Suri") Lieberman a"h (שרה בת אהרן; FAM-054 / MLA-P0208, Moe's maternal grandmother, d. ca. Nov 1987/Oct 1988, Woodbridge, NJ) — Active on Calendar (200-yr series) 
@@ -203,19 +203,22 @@ DECEMBER 12, 2026 — UNIFIED GENEALOGY HUB SYNC & COMPLETE 23-YAHRZEIT MASTER R
 • 1 Tevet (observed 2 Tevet on Guida's Azcarot list): R' Yitzchak Gedaliah ("Gidali") Feldman z"l (יצחק גדליה בן פנחס; FAM-459, Eva Yablonovich's paternal grandfather in Oradea, 1868 – Dec 28, 1943 / 1 Tevet 5704 natural passing pre-deportation, verified via Mexico synagogue plaque SRC-178 & Guida's Azcarot list) — Hub-Tracked 
 • 3 Tevet: R' Itzjak Yaakov Yablonovich z"l (יצחק יעקב בן אליעזר פנחס; FAM-258 / MLA-P0192, Blima's maternal great-grandfather, CDMX) — Active on Calendar 
 • 6 Tevet: Eva M. (Kirschner) Weinschneider a"h (חוה בת יחיאל / Chava bat Yechiel; maternal prayer name in Jan 6, 2025 Or Menorah notice: חוה בת חנה; MLA-P0201, Uncle Ben Weinschneider's late wife, d. Jan 6, 2025) — Active on Calendar 
-• 9 Tevet: Efrayim Eliezer Goldman z"l (אפרים אליעזר בן צבי אריה; FAM-150, Bubby Beylah Friedman's father in Jerusalem, 1902 – Jan 2, 1974) — Hub-Tracked 
+• 9 Tevet: Efrayim Eliezer Goldman z"l (אפרים אליעזר בן צבי אריה; FAM-150, Bubby Beylah Friedman's father in Jerusalem, 1902 – Jan 2, 1974) — Active on Calendar (20-yr series 5787–5806 + 4:00 PM prior-day candle reminder) 
 • 18 Tevet: Miriam Rivka Yablonovich a"h (מרים רבקה בת אפרים יצחק; FAM-259 / MLA-P0193, Blima's maternal great-grandmother, passed Friday night Dec 29, 1939 at 10:30 PM \= Shabbat 18 Tevet 5700, CDMX Partida 286, SRC-173) — Active on Calendar 
 • 28 Tevet: Marjorie ("Maggie") Elitzer (מאַגי עליצער; Chip Elitzer's mother, d. Jan 12, 2021) — Active on Calendar (Non-family friend memorial) 
 • 3 Shevat: Babita Ethel (Gancz Katz) Feldman a"h (עטל בת מרדכי פֿעלדמאַן; FAM-262, Blima's maternal great-grandmother, b. Feb 23, 1908 Dragomirești, CDMX; SRC-174 & SRC-175) — Active on Calendar 
 • 18 Shevat (Monument-Confirmed Dec 13, 2026: פסיה ע״ה בת משה ישראל פלדמן; prayer: פסיה בת עטל; b. Apr 2, 1939 – d. Feb 5, 2026 before sunset): Paula ("Tía Poli") Feldman Gancz de Stern a"h (פסיה בת עטל; FAM-271, Eva Yablonovich's sister, d. Feb 5, 2026, CDMX) — Active on Calendar 
 • 18 Shevat: Rabbi Dove Sobel z"l (ר׳ דוב סובל; father of Miriam Reizel [Sobel] Weinschneider, d. Feb 6, 1988) — Hub-Tracked 
+• 6 Adar (Adar I in leap years per Moe's custom): Rozi / Rachel (Landeszman) Friedman a"h (רחל בת יששכר דוב; FAM-135, Moe's paternal 2x great-grandmother, Hajdúnánás #886, Mar 22, 1854 – Mon, Mar 2, 1925 at 4:00 PM / 6 Adar 5685, reg. Mar 3, 1925; [Hajdúnánás Civil Death Scan #64](https://www.familysearch.org/ark:/61903/3:1:33SQ-GTVH-9MTB), SRC-191) — Hub-Tracked 
 • 13 Adar (Adar I in leap years on Calendar): Efraim Menachem Mendel Yablonovich z"l (אפרים מנחם מנדל בן יצחק יעקב; FAM-255 / MLA-P0209, Blima's maternal grandfather, d. Feb 23, 2013, CDMX) — Active on Calendar 
 • 29 Adar (Adar II in leap years): David Fensterszaub z"l (דוד אריה בן יעקב מאיר; Rabbi Yehuda Fensterszaub's brother, d. Apr 8, 2024) — Active on Calendar (Friend memorial) 
 • 15 Nisan: Faigy / Feyga ("Fagey") Farkas a"h (פייגא בת אלתר מנדל; FAM-082, Moe's maternal aunt) — Active on Calendar 
+• 29 Nisan: Hani Ilona / Hentscha Hadas ("Mima Hinda") (Friedman) Nóé a"h (הינדא הדס / חנה בת אַבֿרהם מאיר; FAM-146, Moe's paternal great-grandaunt & wife of Holocaust survivor Uncle Avraham ["Nóé Adolf"] Na'eh FAM-604 [1882–1977 Jerusalem], Hajdúnánás #221, Apr 6, 1888 – Thu, Apr 19, 1928 at 11:00 AM / 29 Nisan 5688, reg. Apr 20, 1928; [Hajdúnánás Civil Death Scan #113](https://www.familysearch.org/ark:/61903/3:1:33S7-9TVC-TZ), SRC-193 & VHA USCINTERV_0015940, SRC-194) — Hub-Tracked 
 • 12 Iyar: Alter Menachem ("Emanuel") Lieberman z"l (אלטער מנחם בן יונתן בנימין; FAM-053 / MLA-P0207, Moe's maternal grandfather, d. May 12, 2014, Woodbridge, NJ) — Active on Calendar (200-yr series) 
 • 26 Iyar: Rev. Abraham ("Abram") Weinschneider z"l (אברהם בן יום טוב ליפמאן; Rabbi Sidney Weinschneider's father, Mar 27, 1898 – May 14, 1977) — Hub-Tracked 
 • 10 Sivan: Fradel ("Frida") Gancz Feldmann Hy"d (פראדל בת יוסף יום טוב; FAM-460, Eva Yablonovich's paternal grandmother & Babita Ethel's paternal aunt, b. 1872 Dragomirești – martyred June 1, 1944 / 10 Sivan 5704 at Auschwitz; Mexico synagogue plaque SRC-178 & Yad Vashem #1630487) — Hub-Tracked 
 • 17 Sivan (or 18 Sivan if post-sunset): Beylah ("Baila") Goldman Friedman a"h (ביילא בת אפרים אליעזר; FAM-014 / MLA-P0123, Moe's paternal grandmother, Aug 3, 1928 – Fri, June 8, 2001) — Active on Calendar 
+• 2 Tammuz: Adolf Mór / Avraham Meir Friedman (Sr.) z"l (אַבֿרהם מאיר בן אליעזר; FAM-134, Moe's paternal 2x great-grandfather & direct namesake of Zaidy Avraham Meir Friedman FAM-013, Hajdúnánás #886, Oct 5, 1847 Abaújszántó – Mon, June 17, 1912 at 5:30 PM / 2 Tammuz 5672, reg. June 18, 1912; [Hajdúnánás Civil Death Scan #193](https://www.familysearch.org/ark:/61903/3:1:33S7-9TFD-43L), SRC-191) — Hub-Tracked 
 • 19 Tammuz: Alta Sarah Henya (Salant) Goldman a"h (אלטה שרה העניא בת אברהם אבא; FAM-151, Bubby Beylah Friedman's mother in Jerusalem, d. July 18, 1973) — Hub-Tracked 
 • 3 Av: Rebbetzin Chaya Idelle (Weinschneider) Stern a"h (חיה בת אברהם; Rabbi Sidney Weinschneider's sister, Feb 16, 1923 – July 11, 2013) — Hub-Tracked 
 • 23 Av: Yitz Bloch z"l (יצחק מנחם מנדל בן אברהם; MLA-P0088, close friend, d. Aug 17, 2025) — Active on Calendar (Friend memorial) 
@@ -242,3 +245,78 @@ DECEMBER 15, 2026 (NIGHT) — BABITA ETHEL FELDMAN (3 SHEVAT) PATRONYMIC UNLOCKE
 • Document SRC-173 (18 Tevet 5700 / Dec 29, 1939 at 10:30 PM Mexico City Acta de Defunción Partida 286 establishing **מרים רבקה בת אפרים יצחק**, daughter of *finado Efrain Isak Wernicka* & *Doba Wernicka* of Kolno). 
 • Document SRC-174 & SRC-175 (1949 Paris Migration Card RUM0041 & 1906–1911 Dragomirești Civil Births Fund 753 establishing Babita Ethel's birth on Feb 23, 1908 in Dragomirești to *Marku [Mordechai] Gancz* & *Chava ["Eva"] Katz*, proving full Hebrew memorial name **עטל בת מרדכי** [*Etel bat Mordechai*] and updating her active 3 Shevat Google Calendar yahrzeit & 4:00 PM candle-reminder series in place). 
 • Document SRC-178 (Feldman–Gancz Mexico Synagogue Memorial Plaque dedicated by *R' Menachem Mendel [Manuel] Ganz* & *Reizel [Rosalía]*, establishing **R' Yitzchak Gedaliah ben Pinchas Feldman z"l** \= 1 Tevet 5704 / Dec 28, 1943 [YHR-027, matching 2 Tevet on Guida's Azcarot list], **Fradel bat Yosef Yom-Tov Feldmann Hy"d** \= 10 Sivan 5704 / June 1, 1944 [YHR-028], Reghin Ganz/Rozenboim martyrs \= 16 Sivan 5704 / June 7, 1944 [YHR-029], and reconciling **Yitzchak Gedaliah ben Moshe Israel — 24 Cheshvan** [YHR-024] as a lost infant/young son FAM-553 of Zeidy Isidoro & Babita Ethel named after his grandfather post-Dec 1943; all new Gen -1 yahrzeits maintained Hub-Tracked per Dec 13, 2026 calendar scope policy).
+
+DECEMBER 17, 2026 — REGISTER: AVRAHAM MEIR FRIEDMAN (4 TISHREI 5756 / SEPTEMBER 28, 1995 PASSING YEAR CONFIRMED)
+
+Person (exact family-confirmed Hebrew memorial name): אברהם מאיר בן יקותיאל יהודה (Avraham Meir ben Yekusiel Yehuda Friedman; archive profile: Avraham Meir Friedman — Life Archive Master Profile, MLA-P0122 / FAM-013).
+
+Relationship: Moe Friedman's (MLA-P0064) paternal grandfather, husband of Beylah ("Baila") Goldman Friedman a"h (MLA-P0123), and father of Yuda Friedman (MLA-P0094), Pearl ("Aunt Perel") Buchinger, Chaya Waldman, Rachel ("Ruchy") Goldstien, Lieba ("Libale") Berkowitz, Yitzchok Friedman, Hershel ("Heshy") Friedman, and the late Menacham Friedman z"l.
+
+Yahrzeit & Confirmed Passing Date: ד׳ תשרי (4 Tishrei). Passing year and Hebrew date confirmed on December 16, 2026 in the "Friedman Clan" family WhatsApp group (Archived WhatsApp Screenshot — SRC-189) by grandson Ephraim Buchinger ("I would assume 1995. Because my son is named after him") and daughter Aunt Pearl Buchinger ("My son is right" / "ד תשרי תשנ׳ו 1995") as 4 Tishrei 5756 ([Hebcal Date Conversion — Thursday, September 28, 1995](https://www.hebcal.com/converter?gd=28&gm=9&gy=1995&g2h=1), beginning at sunset on Wednesday evening, September 27, 1995). Supersedes Moe's earlier November 29, 2026 ca. 1991–1992 (\~age 13) estimate and formally rules out SSA NUMIDENT lookalike Awraham Friedman (d. Oct 4, 1991, EX-032). Exact daytime-vs.-after-sunset timing and burial cemetery/matzeivah remain to be confirmed with Yuda Friedman.
+
+Yiddish titles (preserved unchanged in place): 
+• All-day yahrzeit series: 🕯️ יאָרצײַט פֿון אברהם מאיר בן יקותיאל יהודה 
+• Preceding-day 4:00 PM candle reminder: 🕯️ דערמאָנונג: נשמה־ליכט פֿאַר אברהם מאיר בן יקותיאל יהודה
+
+Next upcoming occurrence (32nd yahrzeit): Tuesday, October 5, 2027 / 4 Tishrei 5788 (begins at sunset Monday evening, October 4, 2027).
+
+Second upcoming occurrence (33rd yahrzeit): Sunday, September 24, 2028 / 4 Tishrei 5789 (begins at sunset Saturday evening, September 23, 2028).
+
+Calendar: Moe's Calendar (primary), private and transparent; Yiddish event descriptions updated in place on December 17, 2026 to record the confirmed ד׳ תשרי תשנ״ו (September 28, 1995 / September 27, 1995 evening) passing date and archived primary source while retaining all 20 annual Hebrew-aligned RDATE occurrences (5788–5807 / 2027–2046) untouched.
+
+Verified all-day yahrzeit series (20 annual occurrences, 5788–5807 / Oct 5, 2027 – Oct 4, 2046): 🕯️ יאָרצײַט פֿון אברהם מאיר בן יקותיאל יהודה
+
+Companion 4:00 PM preceding-day candle-preparation reminder series (20 annual occurrences, 3 Tishrei 5788–5807 / Oct 4, 2027 – Oct 3, 2046): 🕯️ דערמאָנונג: נשמה־ליכט פֿאַר אברהם מאיר בן יקותיאל יהודה
+
+REGISTER: EFRAYIM ELIEZER GOLDMAN — DECEMBER 17, 2026
+
+Person (exact family-supplied Hebrew memorial name): אפרים אליעזר בן צבי אריה (Efrayim Eliezer ben Tzvi Aryeh Goldman z"l, FAM-150, b. 1902 in Old City Jerusalem; son of HaMekubal Rabbi Tzvi Aryeh ben Chaim Shachna Goldman of Mezerich zt"l, FAM-339; husband of Alta Sarah Henya Salant Goldman a"h, FAM-151, 19 Tammuz 5733).
+
+Relationship: Moe Friedman's (MLA-P0064) paternal great-grandfather — father of paternal grandmother Beylah ("Baila") Friedman (MLA-P0123 / FAM-014, ביילה בת אפרים אליעזר) and maternal grandfather of Yuda Friedman (MLA-P0094) and Pnina ("Aunt Pearl") Buchinger (FAM-015), whose eldest son Ephraim Buchinger (FAM-017, b. August 6, 1974) is his direct namesake.
+
+Yahrzeit: ט׳ טבת (9 Tevet), confirmed December 6, 2026 (SRC-076) and reconfirmed in writing on December 17, 2026 by Aunt Pearl Buchinger (Archived WhatsApp Voice-Note & Written Texts Screenshot — SRC-190), authorized for Google Calendar by Moe Friedman on December 17, 2026.
+
+Passing-Year Note (Preserved Uncertainty — GAP-10): Aunt Pearl's December 6, 2026 testimony placed his passing \~6 months after wife Alta Sarah Henya (19 Tammuz 5733 / July 18, 1973), corresponding to 9 Tevet 5734 (Thursday, January 3, 1974, beginning sunset January 2, 1974), whereas her December 17, 2026 message typed "ט טבת תש׳לא" (5731 \= January 6, 1971) and self-corrected one minute later to "1973" (note: 9 Tevet 5733 fell on December 14, 1972). Exact Hebrew/civil passing year remains pending Jerusalem Chevra Kadisha / matzeivah verification without affecting the annual 9 Tevet yahrzeit date.
+
+Yiddish title: 🕯️ יאָרצײַט פֿון אפרים אליעזר בן צבי אריה
+
+First upcoming occurrence: Saturday (Shabbos), December 19, 2026 / 9 Tevet 5787 (begins Friday evening, December 18, 2026 before Shabbos candle lighting).
+
+Second occurrence: Saturday (Shabbos), January 8, 2028 / 9 Tevet 5788 (begins Friday evening, January 7, 2028 before Shabbos candle lighting).
+
+Calendar: Moe's Calendar (primary), private, no attendees.
+
+Verified all-day yahrzeit series (20 annual occurrences, 5787–5806 / Dec 19, 2026 – Dec 18, 2045): 
+
+Companion 4:00 PM preceding-day candle-preparation reminder series (20 annual occurrences, 8 Tevet 5787–5806 / Dec 18, 2026 – Dec 17, 2045): 
+
+DECEMBER 18, 2026 — HAJDÚNÁNÁS PRIMARY CIVIL DEATH SCANS SYNC (6 ADAR, 29 NISAN & 2 TAMMUZ — HUB-TRACKED)
+
+• Scope & Calendar Status: Original Hungarian civil death register scans from Hajdúnánás (Hajdú-Bihar County, Hungary) examined on December 18, 2026 establish exact daytime pre-sunset hours of death—eliminating civil registration-day lag and sunset boundary ambiguity—for three Quadrant 1 Friedman ancestors in Moe & Blima — Master Family Tree & Genealogy Hub and Quadrant 1 — Friedman & Goldman Lineage Dossier. Per the December 13, 2026 calendar scope policy, all three historical entries are logged as Hub-Tracked and are not auto-created on Google Calendar unless authorized by Moe.
+
+1. 6 Adar (ו׳ אדר) — Rozi / Rachel (Landeszman) Friedman a"h (FAM-135, YHR-034) 
+• Hebrew Memorial Name: רחל בת יששכר דוב (Rachel bat Yisachar Dov; daughter of Bernát / Jakab / Yisachar Ber Landeszman FAM-423 & Fáni / Feige Goldberger FAM-424; namesake of granddaughter Raḥel Na'eh Ganzel FAM-626, b. Jan 30, 1928). 
+• Relationship to Moe: Moe Friedman's paternal 2x great-grandmother (mother of candidate paternal great-grandfather Yekusiel Yehuda ["Lajos / Ludwig"] Friedman FAM-144 and grandmother of Zaidy Avraham Meir Friedman FAM-013). 
+• Primary Death Scan & Pre-Sunset Proof: Passed away Monday, March 2, 1925 at 4:00 PM (daytime, well before \~5:25 PM early-March sunset in Hajdúnánás; registered March 3, 1925) \= 6 Adar 5685 (ordinary 355-day non-leap year), age 71–72 (b. Mar 22, 1854), widow özv. Friedman Adolfné Landszman Róza, at Hajdúnánás #886; cause: agy szélhüdés (cerebral stroke); informant: son-in-law Sámuel József. Source: [Hajdúnánás Civil Death Register DGS 005057346, Img 272/424, Page 11, Entry #64](https://www.familysearch.org/ark:/61903/3:1:33SQ-GTVH-9MTB) (SRC-191). 
+• First Upcoming Occurrence (5787 Leap Year): Saturday (Shabbos), February 13, 2027 / 6 Adar I 5787 (begins Friday evening, February 12, 2027 before Shabbos candle lighting, per Moe's Adar I leap-year convention; standard Shulchan Aruch Adar II reference \= Monday, March 15, 2027 / 6 Adar II 5787, beginning sunset Sunday, March 14, 2027). 
+• Second Upcoming Occurrence (5788 Ordinary Year): Saturday (Shabbos), March 4, 2028 / 6 Adar 5788 (begins Friday evening, March 3, 2028 before Shabbos candle lighting). 
+• Protocol Yiddish Title (if later promoted to Calendar): 🕯️ יאָרצײַט פֿון רחל בת יששכר דוב
+
+2. 29 Nisan (כ״ט ניסן) — Hani Ilona / Hentscha Hadas ("Mima Hinda") (Friedman) Nóé a"h (FAM-146, YHR-035) 
+• Hebrew Memorial Name: הינדא הדס (חנה) בת אַבֿרהם מאיר (Hinda Hadas / Chana bat Avraham Meir; daughter of Adolf Mór / Avraham Meir Friedman FAM-134 & Rozi / Rachel Landeszman FAM-135; married Nóé Adolf / Avraham Na'eh FAM-604 on March 10, 1908 at Hajdúnánás Entry #69, witnessed by brother Friedman Lajos of Hajdúnánás #21). 
+• Relationship to Moe: Moe Friedman's paternal great-grandaunt (sister of candidate paternal great-grandfather Yekusiel Yehuda ["Lajos"] Friedman FAM-144 and paternal aunt of Zaidy Avraham Meir Friedman FAM-013). 
+• Primary Death Scan & Pre-Sunset Proof: Passed away Thursday, April 19, 1928 at 11:00 AM (morning pre-sunset; registered April 20, 1928) \= 29 Nisan 5688, age 40 (b. Apr 6, 1888), at Hajdúnánás #221; cause: emlő rák. (breast cancer, 80 days after delivering 12th child Raḥel on January 30, 1928); informant: brother Friedman Herman. Source: [Hajdúnánás Civil Death Register DGS 005057349, Img 19/392, Page 19, Entry #113](https://www.familysearch.org/ark:/61903/3:1:33S7-9TVC-TZ) (SRC-193), corroborated by youngest son Yeshayahu Herman Naeh's June 6, 1996 Hebrew USC Shoah Foundation interview record USCINTERV_0015940 (SRC-194). 
+• First Upcoming Occurrence: Thursday, May 6, 2027 / 29 Nisan 5787 (begins at sunset Wednesday evening, May 5, 2027). 
+• Second Upcoming Occurrence: Tuesday, April 25, 2028 / 29 Nisan 5788 (begins at sunset Monday evening, April 24, 2028). 
+• Protocol Yiddish Title (if later promoted to Calendar): 🕯️ יאָרצײַט פֿון הינדא הדס בת אַבֿרהם מאיר
+
+3. 2 Tammuz (ב׳ תמוז) — Adolf Mór / Avraham Meir Friedman (Sr.) z"l (FAM-134, YHR-033) 
+• Hebrew Memorial Name: אַבֿרהם מאיר בן אליעזר (Avraham Meir ben Eliezer; son of Lezer / Lázár [Lőrinc] Friedman FAM-421 & Hani / Hencsó Schwarz/Weisz FAM-422 of Abaújszántó; direct Hebrew namesake of Zaidy Avraham Meir Friedman FAM-013, Mordechai Meir Na'eh FAM-617, Adolf Heilbraun FAM-601, and Abraham Klein FAM-508). 
+• Relationship to Moe: Moe Friedman's paternal 2x great-grandfather (father of candidate paternal great-grandfather Yekusiel Yehuda ["Lajos / Ludwig"] Friedman FAM-144 and grandfather of Zaidy Avraham Meir Friedman FAM-013). 
+• Primary Death Scan & Pre-Sunset Proof: Passed away Monday, June 17, 1912 at 5:30 PM (afternoon, well before \~8:35 PM mid-June sunset in Hajdúnánás; registered June 18, 1912) \= 2 Tammuz 5672, age 63–64 (b. Oct 5, 1847 Abaújszántó), tailor (szabó) at Hajdúnánás #886, spouse Landszman Róza; cause: agyguta (stroke); informant: son-in-law Klein Fülöp (#884). Source: [Hajdúnánás Civil Death Register DGS 005053073 Item 1, Img 93/123, Page 33, Entry #193](https://www.familysearch.org/ark:/61903/3:1:33S7-9TFD-43L) (SRC-191). 
+• First Upcoming Occurrence: Wednesday, July 7, 2027 / 2 Tammuz 5787 (begins at sunset Tuesday evening, July 6, 2027). 
+• Second Upcoming Occurrence: Monday, June 26, 2028 / 2 Tammuz 5788 (begins at sunset Sunday evening, June 25, 2028). 
+• Protocol Yiddish Title (if later promoted to Calendar): 🕯️ יאָרצײַט פֿון אַבֿרהם מאיר בן אליעזר
+
+4. Companion Pending Lookup — Uncle Avraham ("Nóé Adolf") ben Shmuel Na'eh z"l (FAM-604, YHR-036) 
+• Born November 10, 1882 in Mikola (Szatmár County; son of Sámuel Noeh FAM-605 & Eszter Rosenzweig FAM-606); widower of Mima Hinda Friedman (FAM-146); proven via son Yeshayahu Herman Naeh's June 6, 1996 Hebrew USC Shoah Foundation record (USCINTERV_0015940, SRC-194) to have survived the Holocaust and passed away naturally in Jerusalem in 1977 (5737–5738) at age \~94–95 alongside 10+ surviving children. Exact Hebrew yahrzeit date and cemetery plot pending Jerusalem Chevra Kadisha burial registry lookup (GAP-49).
